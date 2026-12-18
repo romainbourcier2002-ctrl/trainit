@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/*
+ * TrainIT design tokens, direction « Club ».
+ * White, linen and ink, one action colour (green), Hanken Grotesk.
+ */
+@theme {
+  --color-ink: #141414;
+  --color-body: #4a4640;
+  --color-muted: #6b665f;
+  --color-paper: #ffffff;
+  --color-linen: #f6f4f0;
+  --color-stone: #e7e3dc;
+  --color-line: #e7e3dc;
+  --color-line-strong: #d8d3ca;
+
+  /*
+   * Green is the action colour, and only that: buttons, slots, links that
+   * move a booking or a subscription forward. Never decorative.
+   * action on white = 4.96:1 (AA); action-text on action-soft = 5.6:1.
+   */
+  --color-action: #17804f;
+  --color-action-hover: #1e4d3a;
+  --color-action-soft: #e8f0ec;
+  --color-action-text: #136b42;
+
+  --color-success: #136b42;
+  --color-danger: #b3261e;
+
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+html {
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+::selection {
+  background: var(--color-action-soft);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
