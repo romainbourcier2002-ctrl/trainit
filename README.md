@@ -6,9 +6,10 @@ Athletes search, book and pay for sessions; coaches pay a monthly subscription.
 ## Stack
 
 - **Next.js 16** (App Router, TypeScript, Cache Components, Turbopack)
-- **Tailwind CSS 4**, Inter, brand blue-grey `#4C6481` (`src/app/globals.css`)
+- **Tailwind CSS 4**: ink / paper / lime palette, Bricolage Grotesque + Geist (`src/app/globals.css`)
 - **Supabase**: Postgres, Auth, Storage, Row Level Security
-- **Stripe**: Billing for coach subscriptions, Connect for session payouts
+- **Stripe**: Billing for coach subscriptions, Connect for session payouts (no commission on sessions)
+- **Vercel**: hosting
 
 ## Getting started
 
@@ -33,6 +34,17 @@ Then regenerate types: `npx supabase gen types typescript --project-id <id> > sr
 3. Add a webhook to `/api/stripe/webhook` with: `checkout.session.completed`,
    `customer.subscription.created|updated|deleted`, `account.updated`, `charge.refunded`.
    Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+
+## Deploy on Vercel
+
+1. Import the GitHub repository on vercel.com (framework preset: Next.js, no extra config).
+2. Add the variables from `.env.example` in Project settings > Environment Variables.
+   Set `NEXT_PUBLIC_SITE_URL` to the production domain.
+3. In Supabase > Authentication > URL configuration, set the site URL to the same domain
+   and allow `<domain>/auth/confirm` as a redirect URL.
+4. Point the Stripe webhook to `<domain>/api/stripe/webhook`.
+
+Every pull request gets a preview deployment automatically.
 
 ## How payments work
 

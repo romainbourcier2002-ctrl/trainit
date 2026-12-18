@@ -1,34 +1,89 @@
 @import "tailwindcss";
 
-/* TrainIT design tokens: blue-grey brand (#4C6481) and Inter. */
+/*
+ * TrainIT design tokens.
+ * Ink black + warm paper + electric lime. Display: Bricolage Grotesque, text: Geist.
+ */
 @theme {
-  --color-brand-50: #f4f6f9;
-  --color-brand-100: #e7ecf2;
-  --color-brand-200: #ccd6e2;
-  --color-brand-300: #a6b6ca;
-  --color-brand-400: #7b91ad;
-  --color-brand-500: #5d7595;
-  --color-brand-600: #4c6481;
-  --color-brand-700: #3f5269;
-  --color-brand-800: #364558;
-  --color-brand-900: #2f3b4a;
-  --color-brand-950: #1e2631;
+  --color-ink: #0c0e12;
+  --color-ink-2: #171a21;
+  --color-ink-3: #252a33;
+  --color-paper: #f5f4ef;
+  --color-card: #ffffff;
+  --color-line: #e4e2da;
+  --color-line-dark: #2b303a;
+  --color-muted: #676b73;
+  --color-muted-dark: #9aa0aa;
 
-  --color-ink: #1b2330;
-  --color-muted: #5b6676;
-  --color-line: #e3e8ee;
-  --color-surface: #f7f9fb;
-  --color-success: #2f855a;
-  --color-danger: #c53030;
+  --color-lime: #d4ff3f;
+  --color-lime-soft: #efffc2;
+  --color-lime-deep: #9fcc00;
+  --color-coral: #ff6b4a;
+  --color-sky: #8fb8ff;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-success: #1f9254;
+  --color-danger: #d93a2b;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.5rem;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-blink: blink 1.4s steps(2, start) infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--tw-rotate, 0)); }
+    50% { transform: translateY(-10px) rotate(var(--tw-rotate, 0)); }
+  }
+  @keyframes blink {
+    to { visibility: hidden; }
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+}
+
+@utility grain {
+  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@utility grain-dark {
+  background-image: radial-gradient(rgb(12 14 18 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 html {
   color: var(--color-ink);
-  background: #ffffff;
+  background: var(--color-paper);
+  scroll-behavior: smooth;
 }
 
 ::selection {
-  background: var(--color-brand-200);
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }

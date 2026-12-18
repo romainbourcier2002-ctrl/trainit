@@ -31,7 +31,7 @@ async function BookingList() {
   if (!bookings?.length) {
     return (
       <Card>
-        <p className="text-sm text-muted">Vous n&apos;avez pas encore réservé de séance.</p>
+        <p className="text-sm text-muted">Tu n&apos;as pas encore réservé de séance.</p>
         <ButtonLink href="/coachs" className="mt-4">
           Trouver un coach
         </ButtonLink>

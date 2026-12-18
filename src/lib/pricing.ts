@@ -12,18 +12,19 @@ export type Plan = {
 };
 
 // Monthly coach subscriptions. Athletes never pay to use the site.
-// TODO(pricing): feature lists and the third plan's name are placeholders
-// until the final pricing grid is settled.
+// No commission on sessions: revenue comes from coach subscriptions only.
+// TODO(pricing): feature lists per plan are still to be confirmed.
 export const PLANS: Plan[] = [
   {
     id: "starter",
     name: "Starter",
     priceEuros: 39,
-    tagline: "Pour lancer votre activité en ligne",
+    tagline: "Pour lancer ton activité en ligne",
     features: [
       "Profil coach vérifié",
-      "Réservations en ligne",
-      "Paiements sécurisés",
+      "Agenda et réservations en ligne",
+      "Paiements garantis par code",
+      "0 % de commission",
     ],
     stripePriceEnv: "STRIPE_PRICE_STARTER",
   },
@@ -31,11 +32,11 @@ export const PLANS: Plan[] = [
     id: "essentiel",
     name: "Essentiel",
     priceEuros: 49,
-    tagline: "Pour développer votre clientèle",
+    tagline: "Pour développer ta clientèle",
     features: [
       "Tout Starter",
       "Mise en avant dans la recherche",
-      "Statistiques de votre activité",
+      "Statistiques de ton activité",
     ],
     highlighted: true,
     stripePriceEnv: "STRIPE_PRICE_ESSENTIEL",

@@ -1,20 +1,20 @@
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 
-export function Logo({ inverted = false }: { inverted?: boolean }) {
+/** Wordmark: "train" + a lime "it" block, like a rep counter. */
+export function Logo({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
   return (
-    <Link href="/" className="inline-flex items-center gap-2" aria-label="TrainIT, accueil">
-      <span
-        className={
-          inverted
-            ? "grid size-8 place-items-center rounded-lg bg-white text-sm font-bold text-brand-700"
-            : "grid size-8 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white"
-        }
-      >
-        T
-      </span>
-      <span className={inverted ? "text-lg font-bold text-white" : "text-lg font-bold text-ink"}>
-        Train<span className={inverted ? "text-brand-200" : "text-brand-600"}>IT</span>
-      </span>
+    <Link
+      href="/"
+      aria-label="TrainIT, accueil"
+      className={cn(
+        "inline-flex items-center font-display text-[22px] font-extrabold leading-none",
+        tone === "light" ? "text-white" : "text-ink",
+        className,
+      )}
+    >
+      train
+      <span className="ml-0.5 rounded-md bg-lime px-1.5 py-0.5 text-ink">IT</span>
     </Link>
   );
 }

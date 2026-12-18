@@ -1,6 +1,7 @@
-import { BadgeCheck, Clock, MapPin } from "lucide-react";
+import { BadgeCheck, Clock, MapPin, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CoachAvatar } from "@/components/coach-card";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { sportLabel } from "@/lib/content/sports";
@@ -17,7 +18,7 @@ const LOCATION_LABELS = {
 export default function CoachProfilePage({ params }: PageProps<"/coachs/[slug]">) {
   return (
     <Container className="py-12">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-surface" />}>
+      <Suspense fallback={<div className="h-80 animate-pulse rounded-5xl bg-card" />}>
         <CoachProfile params={params} />
       </Suspense>
     </Container>
@@ -30,45 +31,47 @@ async function CoachProfile({ params }: Pick<PageProps<"/coachs/[slug]">, "param
   if (!result) notFound();
   const { coach, services } = result;
 
+  const name = coach.first_name ?? coach.headline ?? "Coach TrainIT";
+
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
-      <div>
-        <div className="flex items-center gap-5">
-          <div className="grid size-20 place-items-center rounded-3xl bg-brand-100 text-2xl font-bold text-brand-700">
-            {(coach.first_name ?? coach.slug).charAt(0).toUpperCase()}
+    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+      <div className="space-y-6">
+        <section className="grain rounded-5xl bg-ink p-8 text-white sm:p-10">
+          <div className="flex flex-wrap items-center gap-6">
+            <CoachAvatar name={coach.first_name ?? coach.slug} size="lg" />
+            <div>
+              <h1 className="flex items-center gap-2 font-display text-4xl font-extrabold sm:text-5xl">
+                {name}
+                <BadgeCheck className="size-8 fill-lime text-ink" aria-label="Diplômes vérifiés" />
+              </h1>
+              <p className="mt-2 flex items-center gap-1.5 text-white/70">
+                <MapPin className="size-4" aria-hidden />
+                {coach.city}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
-              {coach.first_name ?? coach.headline ?? "Coach TrainIT"}
-              <BadgeCheck className="size-6 text-brand-600" aria-label="Diplômes vérifiés" />
-            </h1>
-            <p className="mt-1 flex items-center gap-1 text-muted">
-              <MapPin className="size-4" aria-hidden />
-              {coach.city}
-            </p>
-          </div>
-        </div>
-        <ul className="mt-6 flex flex-wrap gap-2">
-          {coach.sports.map((sport) => (
-            <li key={sport} className="rounded-full bg-surface px-3 py-1 text-sm font-medium">
-              {sportLabel(sport)}
-            </li>
-          ))}
-        </ul>
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {coach.sports.map((sport) => (
+              <li key={sport} className="rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium">
+                {sportLabel(sport)}
+              </li>
+            ))}
+          </ul>
+        </section>
         {coach.bio ? (
-          <section className="mt-10">
-            <h2 className="text-xl font-semibold">À propos</h2>
-            <p className="mt-3 whitespace-pre-line leading-7 text-muted">{coach.bio}</p>
+          <section className="rounded-5xl bg-card p-8 ring-1 ring-line sm:p-10">
+            <h2 className="font-display text-2xl font-bold">À propos</h2>
+            <p className="mt-4 leading-relaxed whitespace-pre-line text-muted">{coach.bio}</p>
           </section>
         ) : null}
       </div>
 
-      <aside className="space-y-4 rounded-3xl border border-line p-6 lg:sticky lg:top-24 lg:self-start">
-        <h2 className="text-lg font-semibold">Séances proposées</h2>
+      <aside className="space-y-4 rounded-5xl bg-card p-6 ring-1 ring-line lg:sticky lg:top-24 lg:self-start">
+        <h2 className="font-display text-2xl font-bold">Réserver une séance</h2>
         {services.length ? (
           <ul className="space-y-3">
             {services.map((service) => (
-              <li key={service.id} className="rounded-2xl bg-surface p-4">
+              <li key={service.id} className="rounded-3xl bg-paper p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="font-semibold">{service.title}</div>
@@ -77,13 +80,10 @@ async function CoachProfile({ params }: Pick<PageProps<"/coachs/[slug]">, "param
                       {service.duration_minutes} min · {LOCATION_LABELS[service.location_type]}
                     </div>
                   </div>
-                  <div className="font-bold">{formatEuros(service.price_cents)}</div>
+                  <div className="font-display text-xl font-extrabold">{formatEuros(service.price_cents)}</div>
                 </div>
-                <ButtonLink
-                  href={`/reserver/${coach.slug}?seance=${service.id}`}
-                  className="mt-3 w-full"
-                >
-                  Réserver
+                <ButtonLink href={`/reserver/${coach.slug}?seance=${service.id}`} className="mt-4 w-full">
+                  Choisir un créneau
                 </ButtonLink>
               </li>
             ))}
@@ -91,8 +91,9 @@ async function CoachProfile({ params }: Pick<PageProps<"/coachs/[slug]">, "param
         ) : (
           <p className="text-sm text-muted">Ce coach n&apos;a pas encore publié de séance.</p>
         )}
-        <p className="text-xs text-muted">
-          Paiement sécurisé. Le coach est payé après la séance, quand vous lui donnez votre code.
+        <p className="flex gap-2 rounded-3xl bg-lime-soft p-4 text-sm">
+          <ShieldCheck className="size-5 shrink-0" aria-hidden />
+          Ton paiement est bloqué jusqu&apos;à la fin de la séance. Le coach est payé quand tu lui donnes ton code.
         </p>
       </aside>
     </div>

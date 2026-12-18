@@ -48,16 +48,16 @@ async function BookingDetail({
       {pin ? (
         <Card>
           <div className="flex items-center gap-3">
-            <KeyRound className="size-6 text-brand-600" aria-hidden />
+            <KeyRound className="size-6 text-ink" aria-hidden />
             <div>
-              <div className="text-sm font-semibold">Votre code de séance</div>
-              <div className="font-mono text-3xl tracking-[0.3em] text-brand-700">
+              <div className="text-sm font-semibold">Ton code de séance</div>
+              <div className="font-mono text-3xl tracking-[0.3em] text-ink">
                 {pin.pin.slice(0, 3)} {pin.pin.slice(3)}
               </div>
             </div>
           </div>
           <p className="mt-4 text-sm text-muted">
-            Donnez ce code à votre coach à la fin de la séance, pas avant. C&apos;est lui qui déclenche
+            Donne ce code à ton coach à la fin de la séance, pas avant. C&apos;est lui qui déclenche
             son paiement.
           </p>
         </Card>

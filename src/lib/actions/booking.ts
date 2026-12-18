@@ -22,7 +22,7 @@ const createBookingSchema = z.object({
 export async function createBooking(_: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser("athlete");
   const parsed = createBookingSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "Choisissez une séance et un créneau." };
+  if (!parsed.success) return { error: "Choisis une séance et un créneau." };
 
   const supabase = await createClient();
   const { data: service } = await supabase
@@ -44,7 +44,7 @@ export async function createBooking(_: ActionState, formData: FormData): Promise
     .eq("is_booked", false)
     .select()
     .maybeSingle();
-  if (!slot) return { error: "Ce créneau vient d'être réservé. Choisissez-en un autre." };
+  if (!slot) return { error: "Ce créneau vient d'être réservé. Choisis-en un autre." };
 
   const { data: booking, error } = await admin
     .from("bookings")
@@ -63,7 +63,7 @@ export async function createBooking(_: ActionState, formData: FormData): Promise
     .single();
   if (error || !booking) {
     await admin.from("availability_slots").update({ is_booked: false }).eq("id", slot.id);
-    return { error: "La réservation a échoué. Réessayez dans un instant." };
+    return { error: "La réservation a échoué. Réessaie dans un instant." };
   }
 
   await admin
@@ -73,7 +73,7 @@ export async function createBooking(_: ActionState, formData: FormData): Promise
   const checkout = await createBookingCheckout({
     bookingId: booking.id,
     serviceTitle: service.title,
-    coachName: "votre coach TrainIT",
+    coachName: "ton coach TrainIT",
     amountCents: service.price_cents,
     email: user.email ?? undefined,
   });
@@ -111,7 +111,7 @@ export async function validateSession(_: ActionState, formData: FormData): Promi
     return { error: "Cette séance ne peut pas encore être validée." };
   }
   if (booking.pin_attempts >= MAX_PIN_ATTEMPTS) {
-    return { error: "Trop d'essais. Contactez le support TrainIT." };
+    return { error: "Trop d'essais. Contacte le support TrainIT." };
   }
 
   const { data: stored } = await admin
@@ -135,7 +135,7 @@ export async function validateSession(_: ActionState, formData: FormData): Promi
     .eq("id", user.id)
     .single();
   if (!coach?.stripe_account_id || !booking.stripe_charge_id) {
-    return { error: "Votre compte de paiement n'est pas encore activé." };
+    return { error: "Ton compte de paiement n'est pas encore activé." };
   }
 
   const transfer = await releaseToCoach({
@@ -155,5 +155,5 @@ export async function validateSession(_: ActionState, formData: FormData): Promi
     .eq("id", booking.id)
     .eq("status", "confirmed");
 
-  return { message: "Séance validée. Le paiement est en route vers votre compte." };
+  return { message: "Séance validée. Le paiement est en route vers ton compte." };
 }

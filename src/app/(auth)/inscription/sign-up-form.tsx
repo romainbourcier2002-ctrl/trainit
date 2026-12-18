@@ -16,21 +16,21 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
   return (
     <form action={action} className="space-y-4">
       <fieldset>
-        <legend className="text-sm font-medium">Je suis</legend>
+        <legend className="text-sm font-medium">Je suis…</legend>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(
             [
-              { value: "athlete", label: "Sportif" },
-              { value: "coach", label: "Coach" },
+              { value: "athlete", label: "Sportif", hint: "Je cherche un coach" },
+              { value: "coach", label: "Coach", hint: "Je propose des séances" },
             ] as const
           ).map((option) => (
             <label
               key={option.value}
               className={cn(
-                "flex h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold",
+                "flex cursor-pointer flex-col rounded-2xl p-4 text-left transition",
                 role === option.value
-                  ? "border-brand-600 bg-brand-50 text-brand-800"
-                  : "border-line text-muted hover:border-brand-300",
+                  ? "bg-ink text-white ring-2 ring-ink"
+                  : "bg-paper text-ink ring-1 ring-line hover:ring-ink",
               )}
             >
               <input
@@ -41,7 +41,10 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
                 onChange={() => setRole(option.value)}
                 className="sr-only"
               />
-              {option.label}
+              <span className="font-display text-lg font-bold">{option.label}</span>
+              <span className={cn("text-xs", role === option.value ? "text-lime" : "text-muted")}>
+                {option.hint}
+              </span>
             </label>
           ))}
         </div>
@@ -65,7 +68,7 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
         {pending ? "Création…" : "Créer mon compte"}
       </Button>
       <p className="text-center text-xs text-muted">
-        En créant un compte, vous acceptez les{" "}
+        En créant un compte, tu acceptes les{" "}
         <a href="/cgu" className="underline">
           conditions générales
         </a>
