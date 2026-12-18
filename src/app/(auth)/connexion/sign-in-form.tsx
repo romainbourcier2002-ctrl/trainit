@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { signIn } from "../actions";
 
-export function SignInForm({ suite }: { suite?: string }) {
+export function SignInForm({ suite, secondary }: { suite?: string; secondary?: boolean }) {
   const [state, action, pending] = useActionState(signIn, undefined);
 
   return (
@@ -21,7 +21,7 @@ export function SignInForm({ suite }: { suite?: string }) {
         required
       />
       <FormStatus state={state} />
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+      <Button type="submit" size="lg" variant={secondary ? "outline" : "primary"} className="w-full" disabled={pending}>
         {pending ? "Connexion…" : "Se connecter"}
       </Button>
     </form>

@@ -1,7 +1,7 @@
 import { DashboardShell } from "@/components/dashboard/shell";
 
 const NAV = [
-  { href: "/espace-sportif", label: "Mes réservations" },
+  { href: "/espace-sportif", label: "Mes séances" },
   { href: "/coachs", label: "Trouver un coach" },
 ];
 

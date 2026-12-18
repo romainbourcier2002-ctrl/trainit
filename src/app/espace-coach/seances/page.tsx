@@ -1,16 +1,19 @@
 import { Suspense } from "react";
 import { Card, LoadingCard, PageTitle } from "@/components/dashboard/shell";
 import { requireUser } from "@/lib/auth";
-import { BOOKING_STATUS_LABELS, formatSessionDate } from "@/lib/format";
+import { canValidateSession } from "@/lib/booking/escrow";
+import { coachBookings, type BookingView } from "@/lib/data/bookings";
+import { LOCATION_LABELS } from "@/lib/data/types";
+import { BOOKING_STATUS_LABELS } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
-import { createClient } from "@/lib/supabase/server";
+import { formatHour, formatLongDate } from "@/lib/time/paris";
 import { ValidateSessionForm } from "./validate-form";
 
 export default function CoachSessionsPage() {
   return (
     <>
-      <PageTitle lead="En fin de séance, saisissez le code que vous donne votre client pour être payé.">
-        Mes séances
+      <PageTitle lead="En fin de séance, saisissez le code que vous donne le sportif : le paiement part aussitôt.">
+        Séances
       </PageTitle>
       <Suspense fallback={<LoadingCard />}>
         <SessionList />
@@ -21,39 +24,51 @@ export default function CoachSessionsPage() {
 
 async function SessionList() {
   const user = await requireUser("coach");
-  const supabase = await createClient();
-  const { data: bookings } = await supabase
-    .from("bookings")
-    .select("*")
-    .eq("coach_id", user.id)
-    .neq("status", "pending_payment")
-    .order("starts_at", { ascending: false })
-    .limit(50);
+  const bookings = await coachBookings(user.id);
+  const now = new Date();
+  const upcoming = bookings.filter((booking) => booking.status === "confirmed" && new Date(booking.ends_at) > now);
+  const past = bookings.filter((booking) => !upcoming.includes(booking)).reverse();
 
-  if (!bookings?.length) {
-    return (
-      <Card>
-        <p className="text-sm text-muted">Aucune séance pour le moment.</p>
-      </Card>
-    );
+  if (!bookings.length) {
+    return <Card><p className="text-body">Aucune séance pour le moment.</p></Card>;
   }
-
   return (
-    <ul className="space-y-3">
-      {bookings.map((booking) => (
-        <li key={booking.id}>
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="font-semibold first-letter:uppercase">{formatSessionDate(booking.starts_at)}</div>
-                <div className="text-sm text-muted">{BOOKING_STATUS_LABELS[booking.status]}</div>
+    <div className="grid gap-10">
+      <Group title="À venir et en cours" bookings={upcoming} now={now} />
+      <Group title="Passées" bookings={past} now={now} />
+    </div>
+  );
+}
+
+function Group({ title, bookings, now }: { title: string; bookings: BookingView[]; now: Date }) {
+  if (!bookings.length) return null;
+  return (
+    <section>
+      <h2 className="mb-4 text-xl font-semibold">{title}</h2>
+      <ul className="grid gap-3">
+        {bookings.map((booking) => (
+          <li key={booking.id}>
+            <Card>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-semibold first-letter:uppercase">
+                    {formatLongDate(booking.starts_at)} à {formatHour(booking.starts_at)} · {booking.athleteName}
+                  </p>
+                  <p className="text-sm text-muted">
+                    {booking.serviceTitle} · {LOCATION_LABELS[booking.locationType]}
+                    {booking.athletePhone ? ` · ${booking.athletePhone}` : ""}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold">{formatEuros(booking.price_cents)}</p>
+                  <p className="text-sm text-muted">{BOOKING_STATUS_LABELS[booking.status]}</p>
+                </div>
               </div>
-              <div className="font-bold">{formatEuros(booking.price_cents)}</div>
-            </div>
-            {booking.status === "confirmed" ? <ValidateSessionForm bookingId={booking.id} /> : null}
-          </Card>
-        </li>
-      ))}
-    </ul>
+              {canValidateSession(booking, now) ? <ValidateSessionForm bookingId={booking.id} /> : null}
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

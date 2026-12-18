@@ -2,7 +2,7 @@
 
 /*
  * TrainIT design tokens, direction « Club ».
- * White, linen and ink, one accent (club green), Hanken Grotesk.
+ * White, linen and ink, one action colour (green), Hanken Grotesk.
  */
 @theme {
   --color-ink: #141414;
@@ -14,11 +14,17 @@
   --color-line: #e7e3dc;
   --color-line-strong: #d8d3ca;
 
-  --color-club: #1e4d3a;
-  --color-club-dark: #123326;
-  --color-club-soft: #e8f0ec;
+  /*
+   * Green is the action colour, and only that: buttons, slots, links that
+   * move a booking or a subscription forward. Never decorative.
+   * action on white = 4.96:1 (AA); action-text on action-soft = 5.6:1.
+   */
+  --color-action: #17804f;
+  --color-action-hover: #1e4d3a;
+  --color-action-soft: #e8f0ec;
+  --color-action-text: #136b42;
 
-  --color-success: #1e4d3a;
+  --color-success: #136b42;
   --color-danger: #b3261e;
 
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
@@ -33,7 +39,7 @@ html {
 }
 
 ::selection {
-  background: var(--color-club-soft);
+  background: var(--color-action-soft);
 }
 
 h1,

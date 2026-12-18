@@ -8,7 +8,7 @@ const COLUMNS = [
     title: "Sportifs",
     links: [
       { href: "/coachs", label: "Trouver un coach" },
-      { href: "/#fonctionnement", label: "Comment ça marche" },
+      { href: "/comment-ca-marche", label: "Comment ça marche" },
       { href: "/inscription", label: "Créer un compte" },
     ],
   },
@@ -16,7 +16,7 @@ const COLUMNS = [
     title: "Coachs",
     links: [
       { href: "/devenir-coach", label: "Rejoindre TrainIT" },
-      { href: "/tarifs", label: "Tarifs" },
+      { href: "/devenir-coach/tarifs", label: "Tarifs coachs" },
       { href: "/connexion", label: "Espace coach" },
     ],
   },
@@ -24,8 +24,10 @@ const COLUMNS = [
     title: "TrainIT",
     links: [
       { href: "/mentions-legales", label: "Mentions légales" },
-      { href: "/cgu", label: "Conditions générales" },
+      { href: "/cgu", label: "CGU" },
+      { href: "/cgv", label: "CGV" },
       { href: "/confidentialite", label: "Confidentialité" },
+      { href: "/cookies", label: "Cookies" },
     ],
   },
 ];

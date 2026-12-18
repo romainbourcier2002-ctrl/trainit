@@ -1,16 +1,25 @@
-import { KeyRound } from "lucide-react";
+import { CalendarPlus, Clock, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PinCard } from "@/components/booking/pin-card";
 import { Card, LoadingCard, PageTitle } from "@/components/dashboard/shell";
 import { requireUser } from "@/lib/auth";
-import { BOOKING_STATUS_LABELS, formatSessionDate } from "@/lib/format";
+import { canAthleteCancel } from "@/lib/booking/escrow";
+import { bookingFor } from "@/lib/data/bookings";
+import { LOCATION_LABELS } from "@/lib/data/types";
+import { BOOKING_STATUS_LABELS } from "@/lib/format";
 import { formatEuros } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
+import { formatHour, formatLongDate } from "@/lib/time/paris";
+import { CancelForm, ReviewForm } from "./forms";
 
 export default function BookingPage({ params }: PageProps<"/espace-sportif/reservations/[id]">) {
   return (
     <>
-      <PageTitle>Ma réservation</PageTitle>
+      <Link href="/espace-sportif" className="text-sm text-body hover:text-ink">
+        ← Mes séances
+      </Link>
       <Suspense fallback={<LoadingCard />}>
         <BookingDetail params={params} />
       </Suspense>
@@ -18,50 +27,98 @@ export default function BookingPage({ params }: PageProps<"/espace-sportif/reser
   );
 }
 
-async function BookingDetail({
-  params,
-}: Pick<PageProps<"/espace-sportif/reservations/[id]">, "params">) {
+async function BookingDetail({ params }: Pick<PageProps<"/espace-sportif/reservations/[id]">, "params">) {
   const { id } = await params;
   const user = await requireUser("athlete");
-  const supabase = await createClient();
-  const { data: booking } = await supabase
-    .from("bookings")
-    .select("*")
-    .eq("id", id)
-    .eq("athlete_id", user.id)
-    .maybeSingle();
-  if (!booking) notFound();
+  const booking = await bookingFor(id, user.id);
+  if (!booking || booking.athlete_id !== user.id) notFound();
 
+  const supabase = await createClient();
   const { data: pin } =
     booking.status === "confirmed"
       ? await supabase.from("booking_pins").select("pin").eq("booking_id", booking.id).maybeSingle()
       : { data: null };
+  const cancellable = canAthleteCancel(booking, booking.coachCancellationHours);
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <div className="font-semibold first-letter:uppercase">{formatSessionDate(booking.starts_at)}</div>
-        <div className="mt-1 text-sm text-muted">
-          {BOOKING_STATUS_LABELS[booking.status]} · {formatEuros(booking.price_cents)}
+    <div className="mt-4">
+      <PageTitle lead={`${booking.serviceTitle} avec ${booking.coachName}`}>
+        <span className="first-letter:uppercase">
+          {formatLongDate(booking.starts_at)} à {formatHour(booking.starts_at)}
+        </span>
+      </PageTitle>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid content-start gap-4">
+          {pin ? <PinCard pin={pin.pin} /> : null}
+
+          {booking.status === "completed" && !booking.hasReview ? (
+            <Card>
+              <h2 className="text-lg font-semibold">Comment s&apos;est passée votre séance ?</h2>
+              <p className="mt-1 mb-5 text-sm text-muted">Votre avis aide les autres sportifs à choisir.</p>
+              <ReviewForm bookingId={booking.id} />
+            </Card>
+          ) : null}
+
+          {booking.status === "confirmed" ? (
+            <Card>
+              <h2 className="text-lg font-semibold">Annuler la séance</h2>
+              {cancellable ? (
+                <>
+                  <p className="mt-1 mb-5 text-sm text-body">
+                    Annulation gratuite jusqu&apos;à {booking.coachCancellationHours} h avant la séance. Vous êtes
+                    remboursé intégralement.
+                  </p>
+                  <CancelForm bookingId={booking.id} />
+                </>
+              ) : (
+                <p className="mt-1 text-sm text-body">
+                  Le délai d&apos;annulation en ligne ({booking.coachCancellationHours} h) est passé. Contactez votre
+                  coach ou le support TrainIT.
+                </p>
+              )}
+            </Card>
+          ) : null}
         </div>
-      </Card>
-      {pin ? (
-        <Card>
-          <div className="flex items-center gap-3">
-            <KeyRound className="size-6 text-ink" aria-hidden />
+
+        <Card className="self-start">
+          <dl className="grid gap-4 text-[15px]">
             <div>
-              <div className="text-sm font-semibold">Votre code de séance</div>
-              <div className="font-mono text-3xl tracking-[0.3em] text-ink">
-                {pin.pin.slice(0, 3)} {pin.pin.slice(3)}
-              </div>
+              <dt className="text-sm text-muted">Statut</dt>
+              <dd className="font-semibold">{BOOKING_STATUS_LABELS[booking.status]}</dd>
             </div>
-          </div>
-          <p className="mt-4 text-sm text-muted">
-            Donnez ce code à votre coach à la fin de la séance, pas avant. C&apos;est lui qui déclenche
-            son paiement.
+            <div>
+              <dt className="text-sm text-muted">Coach</dt>
+              <dd className="font-semibold">
+                <Link href={`/coachs/${booking.coachSlug}`} className="hover:underline">
+                  {booking.coachName}
+                </Link>
+              </dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="size-4 text-muted" strokeWidth={1.75} aria-hidden /> {booking.durationMinutes} min
+            </div>
+            <div className="flex items-center gap-2">
+              <MapPin className="size-4 text-muted" strokeWidth={1.75} aria-hidden /> {LOCATION_LABELS[booking.locationType]}
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Payé</dt>
+              <dd className="font-semibold">{formatEuros(booking.price_cents)}</dd>
+            </div>
+          </dl>
+          {booking.status === "confirmed" ? (
+            <a
+              href={`/api/reservations/${booking.id}/agenda`}
+              className="mt-6 flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4"
+            >
+              <CalendarPlus className="size-4" strokeWidth={1.75} aria-hidden /> Ajouter à mon agenda
+            </a>
+          ) : null}
+          <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+            <Phone className="size-4" strokeWidth={1.75} aria-hidden /> Votre coach vous contacte avant la séance
+            pour le lieu exact.
           </p>
         </Card>
-      ) : null}
+      </div>
     </div>
   );
 }

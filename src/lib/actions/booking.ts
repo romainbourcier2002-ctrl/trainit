@@ -70,10 +70,16 @@ export async function createBooking(_: ActionState, formData: FormData): Promise
     .from("booking_pins")
     .insert({ booking_id: booking.id, athlete_id: user.id, pin: generatePin() });
 
+  const { data: coach } = await admin
+    .from("coaches")
+    .select("slug, display_name")
+    .eq("id", service.coach_id)
+    .single();
   const checkout = await createBookingCheckout({
     bookingId: booking.id,
     serviceTitle: service.title,
-    coachName: "votre coach TrainIT",
+    coachName: coach?.display_name ?? "votre coach TrainIT",
+    coachSlug: coach?.slug ?? "",
     amountCents: service.price_cents,
     email: user.email ?? undefined,
   });

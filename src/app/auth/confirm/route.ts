@@ -13,9 +13,14 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) {
       const role = data.user?.user_metadata?.role;
-      return NextResponse.redirect(
-        new URL(role === "coach" ? "/espace-coach" : "/espace-sportif", origin),
-      );
+      const suite = searchParams.get("suite");
+      const next =
+        suite && suite.startsWith("/") && !suite.startsWith("//")
+          ? suite
+          : role === "coach"
+            ? "/espace-coach"
+            : "/espace-sportif";
+      return NextResponse.redirect(new URL(next, origin));
     }
   }
 

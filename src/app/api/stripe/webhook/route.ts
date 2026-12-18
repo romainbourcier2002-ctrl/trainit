@@ -1,3 +1,4 @@
+import { releasePendingBooking } from "@/lib/booking/release";
 import type Stripe from "stripe";
 import { requireServerEnv } from "@/lib/env";
 import { stripe } from "@/lib/stripe/server";
@@ -46,6 +47,8 @@ export async function POST(request: Request) {
 
 type Db = ReturnType<typeof createAdminClient>;
 
+
+
 async function handleEvent(db: Db, event: Stripe.Event) {
   switch (event.type) {
     case "checkout.session.completed": {
@@ -60,6 +63,15 @@ async function handleEvent(db: Db, event: Stripe.Event) {
             stripe_subscription_id: asId(session.subscription),
           })
           .eq("id", session.metadata.coach_id);
+      }
+      break;
+    }
+
+    case "checkout.session.expired": {
+      // The athlete never paid: free the slot for someone else.
+      const session = event.data.object;
+      if (session.metadata?.kind === "booking" && session.metadata.booking_id) {
+        await releasePendingBooking(db, session.metadata.booking_id);
       }
       break;
     }

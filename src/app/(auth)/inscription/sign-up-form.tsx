@@ -1,59 +1,43 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import Link from "next/link";
+import { useActionState } from "react";
 import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { cn } from "@/lib/cn";
 import { signUp } from "../actions";
 
-type Role = "athlete" | "coach";
-
-export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) {
+/**
+ * One screen, no role picker: athletes sign up here or inside the booking
+ * flow, coaches through « Vous êtes coach ? ».
+ */
+export function SignUpForm({
+  role = "athlete",
+  suite,
+  submitLabel = "Créer mon compte",
+}: {
+  role?: "athlete" | "coach";
+  suite?: string;
+  submitLabel?: string;
+}) {
   const [state, action, pending] = useActionState(signUp, undefined);
-  const [role, setRole] = useState<Role>(defaultRole);
 
   return (
     <form action={action} className="space-y-4">
-      <fieldset>
-        <legend className="text-sm font-medium">Vous êtes</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {(
-            [
-              { value: "athlete", label: "Sportif", hint: "Je cherche un coach" },
-              { value: "coach", label: "Coach", hint: "Je propose des séances" },
-            ] as const
-          ).map((option) => (
-            <label
-              key={option.value}
-              className={cn(
-                "flex cursor-pointer flex-col gap-0.5 rounded-[8px] border p-4 text-left transition-colors",
-                role === option.value
-                  ? "border-ink bg-linen"
-                  : "border-line-strong hover:border-ink",
-              )}
-            >
-              <input
-                type="radio"
-                name="role"
-                value={option.value}
-                checked={role === option.value}
-                onChange={() => setRole(option.value)}
-                className="sr-only"
-              />
-              <span className="font-semibold">{option.label}</span>
-              <span className="text-[13px] text-muted">
-                {option.hint}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <input type="hidden" name="role" value={role} />
+      {suite ? <input type="hidden" name="suite" value={suite} /> : null}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Prénom" name="first_name" autoComplete="given-name" required />
         <Field label="Nom" name="last_name" autoComplete="family-name" required />
       </div>
       <Field label="E-mail" name="email" type="email" autoComplete="email" required />
+      <Field
+        label="Téléphone"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        hint={role === "athlete" ? "Pour que votre coach puisse vous joindre le jour de la séance." : undefined}
+      />
       <Field
         label="Mot de passe"
         name="password"
@@ -63,17 +47,24 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
         hint="8 caractères minimum."
         required
       />
+      <label className="flex items-start gap-3 text-sm text-body">
+        <input type="checkbox" name="cgu" required className="mt-0.5 size-4 accent-[#17804f]" />
+        <span>
+          J&apos;accepte les{" "}
+          <Link href="/cgu" className="underline">
+            conditions générales d&apos;utilisation
+          </Link>{" "}
+          et la{" "}
+          <Link href="/confidentialite" className="underline">
+            politique de confidentialité
+          </Link>
+          .
+        </span>
+      </label>
       <FormStatus state={state} />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Création…" : "Créer mon compte"}
+        {pending ? "Création…" : submitLabel}
       </Button>
-      <p className="text-center text-[13px] text-muted">
-        En créant un compte, vous acceptez les{" "}
-        <a href="/cgu" className="underline">
-          conditions générales
-        </a>
-        .
-      </p>
     </form>
   );
 }

@@ -20,8 +20,8 @@ export default function TarifsPage() {
     <>
       <PageHeader
         eyebrow="Tarifs coachs"
-        title="Un abonnement fixe, aucune commission."
-        lead="Vous payez un montant mensuel et vous conservez la totalité de ce que vos clients règlent."
+        title="Des formules transparentes pour développer votre activité"
+        lead="Choisissez le plan adapté à vos besoins et concentrez-vous sur l'essentiel : vos coachings. Aucune commission sur vos séances."
       />
       <Container className="py-16">
         <PricingTable />

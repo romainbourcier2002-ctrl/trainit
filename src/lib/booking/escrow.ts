@@ -34,3 +34,25 @@ export function canValidateSession(
 ): boolean {
   return booking.status === "confirmed" && new Date(booking.starts_at) <= now;
 }
+
+/** The athlete may cancel for a full refund up to `cancellationHours` before the start. */
+export function canAthleteCancel(
+  booking: Pick<BookingRow, "status" | "starts_at">,
+  cancellationHours: number,
+  now: Date = new Date(),
+): boolean {
+  const deadline = new Date(booking.starts_at).getTime() - cancellationHours * 60 * 60 * 1000;
+  return booking.status === "confirmed" && now.getTime() <= deadline;
+}
+
+/** Hours after the end of a session before an admin decides (Romain, 18 Dec 2026). */
+export const ADMIN_DECISION_DELAY_HOURS = 72;
+
+/** No code entered 72 hours after the session ended: an admin pays or refunds. */
+export function needsAdminDecision(
+  booking: Pick<BookingRow, "status" | "ends_at">,
+  now: Date = new Date(),
+): boolean {
+  const limit = new Date(booking.ends_at).getTime() + ADMIN_DECISION_DELAY_HOURS * 60 * 60 * 1000;
+  return (booking.status === "confirmed" || booking.status === "disputed") && now.getTime() > limit;
+}

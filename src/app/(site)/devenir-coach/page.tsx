@@ -12,17 +12,35 @@ export const metadata: Metadata = {
 };
 
 const BENEFITS = [
-  { icon: TrendingUp, title: "De nouveaux clients", text: "Les sportifs de Bordeaux vous trouvent par sport et par quartier." },
-  { icon: CalendarDays, title: "Un agenda en ligne", text: "Vous publiez vos créneaux, vos clients réservent et paient sans échange de messages." },
-  { icon: CreditCard, title: "Un paiement garanti", text: "Le client règle à la réservation. Vous êtes payé dès que vous saisissez son code." },
-  { icon: BadgeCheck, title: "Le badge vérifié", text: "Vos diplômes contrôlés rassurent et vous distinguent des profils non qualifiés." },
+  {
+    icon: TrendingUp,
+    title: "Visibilité optimisée",
+    text: "Votre profil est mis en avant auprès des sportifs de Bordeaux qui cherchent un coach dans votre sport et votre quartier.",
+  },
+  {
+    icon: CreditCard,
+    title: "Revenus simplifiés",
+    text: "Le sportif paie à la réservation. Vous êtes payé dès que vous saisissez son code en fin de séance. Aucune commission.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Pilotage intelligent",
+    text: "Suivez vos revenus, vos réservations et vos séances à valider depuis un tableau de bord clair.",
+  },
+  {
+    icon: CalendarDays,
+    title: "Gestion facilitée",
+    text: "Ouvrez et modifiez vos créneaux en temps réel. Les réservations sont possibles 24h/24, même quand vous êtes en séance.",
+  },
 ];
 
 const ONBOARDING = [
-  "Créez votre compte coach",
-  "Envoyez vos diplômes et votre carte professionnelle",
-  "Reliez votre compte bancaire avec Stripe",
-  "Choisissez votre formule et publiez votre profil",
+  "Créez votre compte coach en une minute",
+  "Complétez votre profil et vos prestations",
+  "Ouvrez vos créneaux",
+  "Envoyez vos diplômes, nous les vérifions",
+  "Activez vos paiements avec Stripe",
+  "Choisissez votre formule : votre page est en ligne",
 ];
 
 export default function DevenirCoachPage() {
@@ -33,14 +51,14 @@ export default function DevenirCoachPage() {
           <div>
             <Eyebrow>Pour les coachs</Eyebrow>
             <h1 className="mt-4 text-[40px] leading-[1.06] font-semibold sm:text-[52px]">
-              Concentrez-vous sur vos séances. TrainIT s&apos;occupe du reste.
+              Coach sportif ? Rejoignez TrainIT et développez votre clientèle
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-body">
               Réservations, paiements et visibilité locale, réunis dans un seul outil pensé pour les coachs
               diplômés.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <ButtonLink href="/inscription?role=coach" size="lg">
+              <ButtonLink href="/devenir-coach/inscription" size="lg">
                 Créer mon profil coach
               </ButtonLink>
               <ButtonLink href="#formules" variant="outline" size="lg">
@@ -61,7 +79,7 @@ export default function DevenirCoachPage() {
         <Container className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {BENEFITS.map(({ icon: Icon, title, text }) => (
             <div key={title} className="border-t border-line-strong pt-6">
-              <Icon className="size-6 text-club" strokeWidth={1.5} aria-hidden />
+              <Icon className="size-6 text-ink" strokeWidth={1.5} aria-hidden />
               <h2 className="mt-4 text-lg font-semibold">{title}</h2>
               <p className="mt-2 leading-relaxed text-body">{text}</p>
             </div>
@@ -81,7 +99,7 @@ export default function DevenirCoachPage() {
           <ol className="divide-y divide-line-strong border-y border-line-strong">
             {ONBOARDING.map((step, index) => (
               <li key={step} className="flex items-center gap-5 py-5 text-[17px]">
-                <span className="w-6 text-sm font-semibold text-muted">0{index + 1}</span>
+                <span className="w-6 text-sm font-semibold text-muted">{index + 1}</span>
                 {step}
               </li>
             ))}

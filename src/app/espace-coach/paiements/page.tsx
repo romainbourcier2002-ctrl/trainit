@@ -28,7 +28,7 @@ async function PayoutStatus() {
   return (
     <Card>
       {coach?.stripe_charges_enabled ? (
-        <p className="font-medium text-club">Vos paiements sont activés.</p>
+        <p className="font-medium text-action-text">Vos paiements sont activés.</p>
       ) : (
         <>
           <p className="text-sm text-muted">

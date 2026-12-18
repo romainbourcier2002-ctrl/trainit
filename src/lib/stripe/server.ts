@@ -62,7 +62,7 @@ export async function createSubscriptionCheckout(params: {
     },
     locale: "fr",
     success_url: `${siteUrl()}/espace-coach/abonnement?succes=1`,
-    cancel_url: `${siteUrl()}/tarifs`,
+    cancel_url: `${siteUrl()}/espace-coach/abonnement`,
   });
 }
 
@@ -76,9 +76,12 @@ export async function createBookingCheckout(params: {
   coachName: string;
   amountCents: number;
   email?: string;
+  coachSlug: string;
 }) {
   return stripe().checkout.sessions.create({
     mode: "payment",
+    // Unpaid checkouts expire after 30 minutes and free the slot (webhook).
+    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     line_items: [
       {
         quantity: 1,
@@ -100,8 +103,8 @@ export async function createBookingCheckout(params: {
       metadata: { booking_id: params.bookingId },
     },
     locale: "fr",
-    success_url: `${siteUrl()}/espace-sportif/reservations/${params.bookingId}?paiement=ok`,
-    cancel_url: `${siteUrl()}/espace-sportif/reservations/${params.bookingId}?paiement=annule`,
+    success_url: `${siteUrl()}/reserver/confirmation?reservation=${params.bookingId}`,
+    cancel_url: `${siteUrl()}/api/reservations/${params.bookingId}/abandon?coach=${encodeURIComponent(params.coachSlug)}`,
   });
 }
 

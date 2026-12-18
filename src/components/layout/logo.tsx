@@ -12,8 +12,8 @@ export function Logo({ tone = "dark", className }: { tone?: "dark" | "light"; cl
         className,
       )}
     >
-      <span aria-hidden className={cn("size-2.5 rounded-[3px]", tone === "light" ? "bg-white" : "bg-club")} />
-      trainit
+      <span aria-hidden className={cn("size-2.5 rounded-[3px]", tone === "light" ? "bg-white" : "bg-ink")} />
+      TrainIT
     </Link>
   );
 }

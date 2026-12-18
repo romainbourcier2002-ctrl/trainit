@@ -60,6 +60,12 @@ export type CoachRow = {
   stripe_subscription_id: string | null;
   subscription_plan: SubscriptionPlan | null;
   subscription_status: SubscriptionStatus;
+  display_name: string | null;
+  main_sport: string | null;
+  neighborhood: string | null;
+  photo_path: string | null;
+  years_experience: number | null;
+  cancellation_hours: number;
   created_at: Timestamp;
   updated_at: Timestamp;
 };
@@ -117,8 +123,35 @@ export type BookingRow = {
   stripe_transfer_id: string | null;
   completed_at: Timestamp | null;
   cancelled_at: Timestamp | null;
+  cancelled_by: UserRole | null;
+  admin_note: string | null;
   created_at: Timestamp;
   updated_at: Timestamp;
+};
+
+export type ReviewRow = {
+  id: string;
+  booking_id: string;
+  coach_id: string;
+  athlete_id: string;
+  author_name: string;
+  rating_pedagogy: number;
+  rating_punctuality: number;
+  rating_listening: number;
+  rating_results: number;
+  comment: string | null;
+  is_hidden: boolean;
+  created_at: Timestamp;
+};
+
+export type CoachReviewStatsRow = {
+  coach_id: string;
+  review_count: number;
+  rating: number;
+  rating_pedagogy: number;
+  rating_punctuality: number;
+  rating_listening: number;
+  rating_results: number;
 };
 
 export type BookingPinRow = {
@@ -151,9 +184,27 @@ export type Database = {
       >;
       booking_pins: Table<BookingPinRow, "booking_id" | "athlete_id" | "pin">;
       stripe_events: Table<StripeEventRow, "id" | "type">;
+      reviews: Table<
+        ReviewRow,
+        | "booking_id"
+        | "coach_id"
+        | "athlete_id"
+        | "author_name"
+        | "rating_pedagogy"
+        | "rating_punctuality"
+        | "rating_listening"
+        | "rating_results"
+      >;
     };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Views: {
+      coach_review_stats: { Row: CoachReviewStatsRow; Relationships: [] };
+    };
+    Functions: {
+      public_diplomas: {
+        Args: { p_coach_id: string };
+        Returns: { title: string; issuer: string | null; year: number | null }[];
+      };
+    };
     Enums: {
       user_role: UserRole;
       verification_status: VerificationStatus;

@@ -40,3 +40,23 @@ export const AREAS = [
 export function sportLabel(slug: string): string {
   return SPORTS.find((sport) => sport.slug === slug)?.label ?? slug;
 }
+
+const fold = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/** Matches a typed sport ("course", "Course à pied", "course-a-pied") to its slug. */
+export function findSport(input: string | undefined): string | undefined {
+  if (!input) return undefined;
+  const typed = fold(input);
+  if (!typed) return undefined;
+  const exact = SPORTS.find((sport) => sport.slug === typed || fold(sport.label) === typed);
+  if (exact) return exact.slug;
+  return SPORTS.find((sport) => fold(sport.label).startsWith(typed))?.slug;
+}
+
+/** Places offered by the "Où ?" autocomplete. */
+export const PLACES = ["Bordeaux", ...AREAS] as const;

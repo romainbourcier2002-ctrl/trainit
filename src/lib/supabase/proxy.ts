@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
-const PROTECTED_PREFIXES = ["/espace-coach", "/espace-sportif"];
+const PROTECTED_PREFIXES = ["/espace-coach", "/espace-sportif", "/admin", "/reserver/confirmation"];
 
 /** Refreshes the Supabase session cookie and guards private areas. */
 export async function updateSession(request: NextRequest) {
