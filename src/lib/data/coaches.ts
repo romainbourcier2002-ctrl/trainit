@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabasePublicEnv } from "@/lib/env";
-import type { CoachRow, Database, ServiceRow } from "@/lib/supabase/types";
+import type { AvailabilitySlotRow, CoachRow, Database, ServiceRow } from "@/lib/supabase/types";
 
 export type PublicCoach = Pick<
   CoachRow,
@@ -95,4 +95,23 @@ export async function getCoachBySlug(
     },
     services: list,
   };
+}
+
+/** Free upcoming slots for a coach, used by the profile and booking pages. */
+export async function getUpcomingSlots(
+  coachId: string,
+  options: { from: Date; days?: number },
+): Promise<AvailabilitySlotRow[]> {
+  if (!isSupabaseConfigured()) return [];
+  const until = new Date(options.from.getTime() + (options.days ?? 14) * 24 * 60 * 60 * 1000);
+  const { data } = await publicClient()
+    .from("availability_slots")
+    .select("*")
+    .eq("coach_id", coachId)
+    .eq("is_booked", false)
+    .gte("starts_at", options.from.toISOString())
+    .lt("starts_at", until.toISOString())
+    .order("starts_at")
+    .limit(200);
+  return data ?? [];
 }
