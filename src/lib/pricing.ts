@@ -19,7 +19,7 @@ export const PLANS: Plan[] = [
     id: "starter",
     name: "Starter",
     priceEuros: 39,
-    tagline: "Pour lancer ton activité en ligne",
+    tagline: "Pour lancer votre activité en ligne",
     features: [
       "Profil coach vérifié",
       "Agenda et réservations en ligne",
@@ -32,11 +32,11 @@ export const PLANS: Plan[] = [
     id: "essentiel",
     name: "Essentiel",
     priceEuros: 49,
-    tagline: "Pour développer ta clientèle",
+    tagline: "Pour développer votre clientèle",
     features: [
       "Tout Starter",
       "Mise en avant dans la recherche",
-      "Statistiques de ton activité",
+      "Statistiques de votre activité",
     ],
     highlighted: true,
     stripePriceEnv: "STRIPE_PRICE_ESSENTIEL",

@@ -1,89 +1,43 @@
 @import "tailwindcss";
 
 /*
- * TrainIT design tokens.
- * Ink black + warm paper + electric lime. Display: Bricolage Grotesque, text: Geist.
+ * TrainIT design tokens, direction « Club ».
+ * White, linen and ink, one accent (club green), Hanken Grotesk.
  */
 @theme {
-  --color-ink: #0c0e12;
-  --color-ink-2: #171a21;
-  --color-ink-3: #252a33;
-  --color-paper: #f5f4ef;
-  --color-card: #ffffff;
-  --color-line: #e4e2da;
-  --color-line-dark: #2b303a;
-  --color-muted: #676b73;
-  --color-muted-dark: #9aa0aa;
+  --color-ink: #141414;
+  --color-body: #4a4640;
+  --color-muted: #6b665f;
+  --color-paper: #ffffff;
+  --color-linen: #f6f4f0;
+  --color-stone: #e7e3dc;
+  --color-line: #e7e3dc;
+  --color-line-strong: #d8d3ca;
 
-  --color-lime: #d4ff3f;
-  --color-lime-soft: #efffc2;
-  --color-lime-deep: #9fcc00;
-  --color-coral: #ff6b4a;
-  --color-sky: #8fb8ff;
+  --color-club: #1e4d3a;
+  --color-club-dark: #123326;
+  --color-club-soft: #e8f0ec;
 
-  --color-success: #1f9254;
-  --color-danger: #d93a2b;
+  --color-success: #1e4d3a;
+  --color-danger: #b3261e;
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-4xl: 2rem;
-  --radius-5xl: 2.5rem;
-
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-blink: blink 1.4s steps(2, start) infinite;
-
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(var(--tw-rotate, 0)); }
-    50% { transform: translateY(-10px) rotate(var(--tw-rotate, 0)); }
-  }
-  @keyframes blink {
-    to { visibility: hidden; }
-  }
-}
-
-@utility font-display {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  letter-spacing: -0.03em;
-}
-
-@utility grain {
-  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-@utility grain-dark {
-  background-image: radial-gradient(rgb(12 14 18 / 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
+  --radius-card: 12px;
+  --radius-control: 8px;
 }
 
 html {
   color: var(--color-ink);
   background: var(--color-paper);
-  scroll-behavior: smooth;
 }
 
 ::selection {
-  background: var(--color-lime);
-  color: var(--color-ink);
+  background: var(--color-club-soft);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
 }

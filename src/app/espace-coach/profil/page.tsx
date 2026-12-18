@@ -4,7 +4,7 @@ import { Card, PageTitle } from "@/components/dashboard/shell";
 export default function CoachProfileEditPage() {
   return (
     <>
-      <PageTitle lead="Présente-toi, tes sports et tes séances.">Mon profil</PageTitle>
+      <PageTitle lead="Présentez-vous, vos sports et vos séances.">Mon profil</PageTitle>
       <Card>
         <p className="text-sm text-muted">L&apos;édition du profil arrive à la prochaine étape.</p>
       </Card>

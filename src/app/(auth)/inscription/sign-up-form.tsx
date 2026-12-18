@@ -16,7 +16,7 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
   return (
     <form action={action} className="space-y-4">
       <fieldset>
-        <legend className="text-sm font-medium">Je suis…</legend>
+        <legend className="text-sm font-medium">Vous êtes</legend>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(
             [
@@ -27,10 +27,10 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
             <label
               key={option.value}
               className={cn(
-                "flex cursor-pointer flex-col rounded-2xl p-4 text-left transition",
+                "flex cursor-pointer flex-col gap-0.5 rounded-[8px] border p-4 text-left transition-colors",
                 role === option.value
-                  ? "bg-ink text-white ring-2 ring-ink"
-                  : "bg-paper text-ink ring-1 ring-line hover:ring-ink",
+                  ? "border-ink bg-linen"
+                  : "border-line-strong hover:border-ink",
               )}
             >
               <input
@@ -41,8 +41,8 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
                 onChange={() => setRole(option.value)}
                 className="sr-only"
               />
-              <span className="font-display text-lg font-bold">{option.label}</span>
-              <span className={cn("text-xs", role === option.value ? "text-lime" : "text-muted")}>
+              <span className="font-semibold">{option.label}</span>
+              <span className="text-[13px] text-muted">
                 {option.hint}
               </span>
             </label>
@@ -67,8 +67,8 @@ export function SignUpForm({ defaultRole = "athlete" }: { defaultRole?: Role }) 
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "Création…" : "Créer mon compte"}
       </Button>
-      <p className="text-center text-xs text-muted">
-        En créant un compte, tu acceptes les{" "}
+      <p className="text-center text-[13px] text-muted">
+        En créant un compte, vous acceptez les{" "}
         <a href="/cgu" className="underline">
           conditions générales
         </a>

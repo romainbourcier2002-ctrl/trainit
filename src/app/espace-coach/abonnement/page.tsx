@@ -46,7 +46,7 @@ async function SubscriptionStatus() {
           <p className="mt-2 text-2xl font-bold">{plan.priceEuros} € <span className="text-sm font-normal text-muted">/ mois</span></p>
           <form action={startSubscription} className="mt-4">
             <input type="hidden" name="plan" value={plan.id} />
-            <Button type="submit" variant={plan.highlighted ? "primary" : "secondary"} className="w-full">
+            <Button type="submit" variant={plan.highlighted ? "primary" : "outline"} className="w-full">
               Choisir
             </Button>
           </form>

@@ -6,7 +6,7 @@ Athletes search, book and pay for sessions; coaches pay a monthly subscription.
 ## Stack
 
 - **Next.js 16** (App Router, TypeScript, Cache Components, Turbopack)
-- **Tailwind CSS 4**: ink / paper / lime palette, Bricolage Grotesque + Geist (`src/app/globals.css`)
+- **Tailwind CSS 4**: art direction « Club » (white, linen, ink, club green `#1E4D3A`, Hanken Grotesk), tokens in `src/app/globals.css`. Real photos go in `public/photos/` and are passed to `<Photo src>`
 - **Supabase**: Postgres, Auth, Storage, Row Level Security
 - **Stripe**: Billing for coach subscriptions, Connect for session payouts (no commission on sessions)
 - **Vercel**: hosting

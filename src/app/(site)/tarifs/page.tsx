@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 import { PricingTable } from "@/components/pricing-table";
 import { Container } from "@/components/ui/container";
 
@@ -10,33 +10,29 @@ export const metadata: Metadata = {
 };
 
 const NOTES = [
-  { title: "0 % de commission", text: "Tu gardes 100 % du prix de tes séances." },
-  { title: "Sans engagement", text: "Tu changes de formule ou tu arrêtes quand tu veux." },
-  { title: "Gratuit pour tes clients", text: "Aucun frais de service côté sportif." },
+  { title: "Aucune commission", text: "Vous conservez l'intégralité du prix de vos séances." },
+  { title: "Sans engagement", text: "Vous changez de formule ou arrêtez quand vous le souhaitez." },
+  { title: "Gratuit pour vos clients", text: "Aucun frais de service n'est facturé aux sportifs." },
 ];
 
 export default function TarifsPage() {
   return (
     <>
-      <PageHero
+      <PageHeader
         eyebrow="Tarifs coachs"
-        title={
-          <>
-            Un abonnement. <span className="text-lime">Zéro commission.</span>
-          </>
-        }
-        lead="Tu paies un prix fixe chaque mois et tu gardes l'intégralité de ce que paient tes clients."
+        title="Un abonnement fixe, aucune commission."
+        lead="Vous payez un montant mensuel et vous conservez la totalité de ce que vos clients règlent."
       />
-      <Container className="-mt-10 pb-8 sm:-mt-14">
+      <Container className="py-16">
         <PricingTable />
-      </Container>
-      <Container className="grid gap-4 py-16 sm:grid-cols-3">
-        {NOTES.map((note) => (
-          <div key={note.title} className="rounded-4xl bg-card p-7 ring-1 ring-line">
-            <p className="font-display text-xl font-bold">{note.title}</p>
-            <p className="mt-2 text-muted">{note.text}</p>
-          </div>
-        ))}
+        <div className="mt-16 grid gap-8 border-t border-line pt-10 sm:grid-cols-3">
+          {NOTES.map((note) => (
+            <div key={note.title}>
+              <h2 className="text-lg font-semibold">{note.title}</h2>
+              <p className="mt-1 leading-relaxed text-body">{note.text}</p>
+            </div>
+          ))}
+        </div>
       </Container>
     </>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 import { Container } from "@/components/ui/container";
 
 export const metadata: Metadata = { title: "Mentions légales" };
@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Mentions légales" };
 export default function Page() {
   return (
     <>
-      <PageHero eyebrow="Informations légales" title={<>Mentions légales</>} />
+      <PageHeader eyebrow="Informations légales" title={<>Mentions légales</>} />
       <Container className="max-w-3xl py-16">
-        <p className="text-muted">Cette page sera complétée avant l&apos;ouverture du site.</p>
+        <p className="text-body">Cette page sera complétée avant l&apos;ouverture du site.</p>
       </Container>
     </>
   );

@@ -8,7 +8,7 @@ export default function DiplomasPage() {
       <Card>
         <p className="text-sm text-muted">
           L&apos;envoi des diplômes arrive à la prochaine étape. Nous les vérifions avant de publier
-          ton profil.
+          votre profil.
         </p>
       </Card>
     </>

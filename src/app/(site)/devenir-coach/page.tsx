@@ -1,94 +1,97 @@
-import { ArrowRight, BadgeCheck, CalendarDays, CreditCard, TrendingUp } from "lucide-react";
+import { BadgeCheck, CalendarDays, CreditCard, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
-import { PageHero } from "@/components/page-hero";
 import { PricingTable } from "@/components/pricing-table";
 import { ButtonLink } from "@/components/ui/button";
-import { Container, Eyebrow } from "@/components/ui/container";
+import { Container, Eyebrow, SectionTitle } from "@/components/ui/container";
+import { Photo } from "@/components/ui/photo";
 
 export const metadata: Metadata = {
   title: "Devenir coach sur TrainIT",
   description:
-    "Coachs sportifs diplômés de Bordeaux : recevez des réservations en ligne, soyez payé après chaque séance et gardez 100 % de vos revenus.",
+    "Coachs sportifs diplômés de Bordeaux : recevez des réservations en ligne, soyez payé après chaque séance et conservez 100 % de vos revenus.",
 };
 
 const BENEFITS = [
-  { icon: TrendingUp, title: "Plus de clients", text: "Les sportifs de Bordeaux te trouvent par sport et par quartier." },
-  { icon: CalendarDays, title: "Agenda en ligne", text: "Tu publies tes créneaux, ils réservent et paient. Sans aller-retour de messages." },
-  { icon: CreditCard, title: "Paiement garanti", text: "Le client paie à la réservation. Tu es payé dès que tu saisis son code." },
-  { icon: BadgeCheck, title: "Badge vérifié", text: "Tes diplômes contrôlés rassurent et te démarquent des profils non qualifiés." },
+  { icon: TrendingUp, title: "De nouveaux clients", text: "Les sportifs de Bordeaux vous trouvent par sport et par quartier." },
+  { icon: CalendarDays, title: "Un agenda en ligne", text: "Vous publiez vos créneaux, vos clients réservent et paient sans échange de messages." },
+  { icon: CreditCard, title: "Un paiement garanti", text: "Le client règle à la réservation. Vous êtes payé dès que vous saisissez son code." },
+  { icon: BadgeCheck, title: "Le badge vérifié", text: "Vos diplômes contrôlés rassurent et vous distinguent des profils non qualifiés." },
 ];
 
 const ONBOARDING = [
-  { title: "Crée ton compte", time: "1 min" },
-  { title: "Envoie tes diplômes et ta carte pro", time: "3 min" },
-  { title: "Relie ton compte bancaire avec Stripe", time: "5 min" },
-  { title: "Choisis ta formule et publie ton profil", time: "1 min" },
+  "Créez votre compte coach",
+  "Envoyez vos diplômes et votre carte professionnelle",
+  "Reliez votre compte bancaire avec Stripe",
+  "Choisissez votre formule et publiez votre profil",
 ];
 
 export default function DevenirCoachPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Pour les coachs"
-        title={
-          <>
-            Moins d&apos;admin. <span className="text-lime">Plus de séances.</span>
-          </>
-        }
-        lead="TrainIT gère tes réservations et tes paiements. Toi, tu coaches."
-      >
-        <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href="/inscription?role=coach" variant="lime" size="lg">
-            Créer mon profil coach <ArrowRight className="size-4" />
-          </ButtonLink>
-          <ButtonLink href="#formules" variant="outline-light" size="lg">
-            Voir les formules
-          </ButtonLink>
-        </div>
-      </PageHero>
+      <section className="border-b border-line">
+        <Container className="grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-20">
+          <div>
+            <Eyebrow>Pour les coachs</Eyebrow>
+            <h1 className="mt-4 text-[40px] leading-[1.06] font-semibold sm:text-[52px]">
+              Concentrez-vous sur vos séances. TrainIT s&apos;occupe du reste.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-body">
+              Réservations, paiements et visibilité locale, réunis dans un seul outil pensé pour les coachs
+              diplômés.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <ButtonLink href="/inscription?role=coach" size="lg">
+                Créer mon profil coach
+              </ButtonLink>
+              <ButtonLink href="#formules" variant="outline" size="lg">
+                Voir les formules
+              </ButtonLink>
+            </div>
+          </div>
+          <Photo
+            className="aspect-[4/3] w-full"
+            alt="Un coach prépare sa séance"
+            caption="Photo : coach en séance individuelle, en salle"
+            priority
+          />
+        </Container>
+      </section>
 
       <section className="py-16 sm:py-24">
-        <Container className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Container className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {BENEFITS.map(({ icon: Icon, title, text }) => (
-            <article key={title} className="rounded-4xl bg-card p-7 ring-1 ring-line">
-              <span className="grid size-12 place-items-center rounded-2xl bg-lime">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <h2 className="mt-6 font-display text-xl font-bold">{title}</h2>
-              <p className="mt-2 leading-relaxed text-muted">{text}</p>
-            </article>
+            <div key={title} className="border-t border-line-strong pt-6">
+              <Icon className="size-6 text-club" strokeWidth={1.5} aria-hidden />
+              <h2 className="mt-4 text-lg font-semibold">{title}</h2>
+              <p className="mt-2 leading-relaxed text-body">{text}</p>
+            </div>
           ))}
         </Container>
       </section>
 
-      <section className="pb-16 sm:pb-24">
-        <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+      <section className="border-y border-line bg-linen py-16 sm:py-24">
+        <Container className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
             <Eyebrow>Inscription</Eyebrow>
-            <h2 className="mt-4 font-display text-4xl leading-[1.02] font-extrabold sm:text-5xl">
-              En ligne en 10 minutes.
-            </h2>
-            <p className="mt-4 text-lg text-muted">
-              On vérifie tes diplômes, puis ton profil apparaît dans les recherches.
+            <SectionTitle className="mt-3">En ligne en quelques minutes</SectionTitle>
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-body">
+              Nous vérifions vos diplômes, puis votre profil apparaît dans les résultats de recherche.
             </p>
           </div>
-          <ol className="space-y-3">
+          <ol className="divide-y divide-line-strong border-y border-line-strong">
             {ONBOARDING.map((step, index) => (
-              <li key={step.title} className="flex items-center gap-5 rounded-3xl bg-card p-5 ring-1 ring-line">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink font-display font-bold text-lime">
-                  {index + 1}
-                </span>
-                <span className="flex-1 font-semibold">{step.title}</span>
-                <span className="rounded-full bg-paper px-3 py-1 text-xs font-medium text-muted">{step.time}</span>
+              <li key={step} className="flex items-center gap-5 py-5 text-[17px]">
+                <span className="w-6 text-sm font-semibold text-muted">0{index + 1}</span>
+                {step}
               </li>
             ))}
           </ol>
         </Container>
       </section>
 
-      <section id="formules" className="scroll-mt-24 pb-16 sm:pb-24">
+      <section id="formules" className="scroll-mt-20 py-16 sm:py-24">
         <Container>
-          <h2 className="mb-10 font-display text-4xl font-extrabold sm:text-5xl">Choisis ta formule</h2>
+          <SectionTitle className="mb-10">Choisissez votre formule</SectionTitle>
           <PricingTable />
         </Container>
       </section>

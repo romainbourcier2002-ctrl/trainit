@@ -23,12 +23,12 @@ async function CoachHome() {
     .eq("coach_id", user.id);
 
   const steps = [
-    { done: Boolean(coach?.headline && coach.sports.length), label: "Compléter ton profil", href: "/espace-coach/profil" },
-    { done: (diplomaCount ?? 0) > 0, label: "Envoyer tes diplômes", href: "/espace-coach/diplomes" },
-    { done: Boolean(coach?.stripe_charges_enabled), label: "Activer tes paiements", href: "/espace-coach/paiements" },
+    { done: Boolean(coach?.headline && coach.sports.length), label: "Compléter votre profil", href: "/espace-coach/profil" },
+    { done: (diplomaCount ?? 0) > 0, label: "Envoyer vos diplômes", href: "/espace-coach/diplomes" },
+    { done: Boolean(coach?.stripe_charges_enabled), label: "Activer vos paiements", href: "/espace-coach/paiements" },
     {
       done: coach?.subscription_status === "active" || coach?.subscription_status === "trialing",
-      label: "Choisir ta formule",
+      label: "Choisir votre formule",
       href: "/espace-coach/abonnement",
     },
     { done: coach?.verification_status === "verified", label: "Vérification par TrainIT", href: "/espace-coach/diplomes" },
@@ -38,8 +38,8 @@ async function CoachHome() {
 
   return (
     <>
-      <PageTitle lead="Encore quelques étapes avant de recevoir tes premières réservations.">
-        Salut {user.profile.first_name ?? ""} 👋
+      <PageTitle lead="Encore quelques étapes avant vos premières réservations.">
+        Bonjour {user.profile.first_name ?? ""}
       </PageTitle>
       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
         <Card>
@@ -48,12 +48,12 @@ async function CoachHome() {
               <li key={step.label}>
                 <Link
                   href={step.href}
-                  className="flex items-center gap-4 rounded-2xl bg-card p-4 ring-1 ring-line transition hover:ring-ink"
+                  className="flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-linen"
                 >
                   {step.done ? (
-                    <CheckCircle2 className="size-6 fill-lime text-ink" aria-label="Fait" />
+                    <CheckCircle2 className="size-5 text-club" strokeWidth={1.5} aria-label="Fait" />
                   ) : (
-                    <Circle className="size-6 text-line" aria-label="À faire" />
+                    <Circle className="size-5 text-line-strong" strokeWidth={1.5} aria-label="À faire" />
                   )}
                   <span className={step.done ? "flex-1 text-muted line-through" : "flex-1 font-semibold"}>
                     {index + 1}. {step.label}
@@ -63,13 +63,13 @@ async function CoachHome() {
             ))}
           </ol>
         </Card>
-        <div className="grain flex flex-col justify-between rounded-3xl bg-ink p-6 text-white">
-          <p className="text-sm text-white/60">Profil prêt à</p>
-          <p className="font-display text-7xl font-extrabold text-lime">
+        <div className="flex flex-col justify-between rounded-[12px] bg-linen p-6">
+          <p className="text-sm text-muted">Profil complété à</p>
+          <p className="text-[48px] font-semibold tracking-[-0.03em]">
             {Math.round((doneCount / steps.length) * 100)}%
           </p>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-lime" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-stone">
+            <div className="h-full rounded-full bg-club" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
           </div>
         </div>
       </div>

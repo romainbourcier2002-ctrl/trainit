@@ -9,7 +9,7 @@ import { ValidateSessionForm } from "./validate-form";
 export default function CoachSessionsPage() {
   return (
     <>
-      <PageTitle lead="En fin de séance, saisis le code que te donne ton client pour être payé.">
+      <PageTitle lead="En fin de séance, saisissez le code que vous donne votre client pour être payé.">
         Mes séances
       </PageTitle>
       <Suspense fallback={<LoadingCard />}>

@@ -1,4 +1,3 @@
-import { CalendarClock } from "lucide-react";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
 import { requireUser } from "@/lib/auth";
@@ -9,15 +8,10 @@ import { requireUser } from "@/lib/auth";
 export default function ReserverPage({ params }: PageProps<"/reserver/[slug]">) {
   return (
     <Container className="max-w-2xl py-16">
-      <div className="rounded-5xl bg-card p-10 text-center ring-1 ring-line">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-lime">
-          <CalendarClock className="size-6" aria-hidden />
-        </span>
-        <h1 className="mt-6 font-display text-4xl font-extrabold">Choisis ton créneau</h1>
-        <Suspense fallback={null}>
-          <Gate params={params} />
-        </Suspense>
-      </div>
+      <h1 className="text-[36px] font-semibold">Choisissez votre créneau</h1>
+      <Suspense fallback={null}>
+        <Gate params={params} />
+      </Suspense>
     </Container>
   );
 }
@@ -25,5 +19,5 @@ export default function ReserverPage({ params }: PageProps<"/reserver/[slug]">) 
 async function Gate({ params }: Pick<PageProps<"/reserver/[slug]">, "params">) {
   await params;
   await requireUser("athlete");
-  return <p className="mt-4 text-muted">Le choix du créneau arrive très bientôt.</p>;
+  return <p className="mt-4 text-body">Le choix du créneau sera disponible très prochainement.</p>;
 }

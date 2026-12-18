@@ -7,12 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; message?: string } | undefined;
 
-const NOT_CONFIGURED = "Les comptes ne sont pas encore ouverts. Reviens très bientôt !";
+const NOT_CONFIGURED = "Les comptes ne sont pas encore ouverts. Revenez très bientôt.";
 
 const signUpSchema = z.object({
   role: z.enum(["athlete", "coach"]),
-  first_name: z.string().trim().min(1, "Indique ton prénom."),
-  last_name: z.string().trim().min(1, "Indique ton nom."),
+  first_name: z.string().trim().min(1, "Indiquez votre prénom."),
+  last_name: z.string().trim().min(1, "Indiquez votre nom."),
   email: z.email("Adresse e-mail invalide."),
   password: z.string().min(8, "Le mot de passe doit faire au moins 8 caractères."),
 });
@@ -33,16 +33,16 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
       emailRedirectTo: `${siteUrl()}/auth/confirm`,
     },
   });
-  if (error) return { error: "L'inscription a échoué. Vérifie tes informations et réessaie." };
+  if (error) return { error: "L'inscription a échoué. Vérifiez vos informations et réessayez." };
 
   return {
-    message: "Ton compte est créé ! Clique sur le lien reçu par e-mail pour l'activer.",
+    message: "Votre compte est créé. Cliquez sur le lien reçu par e-mail pour l'activer.",
   };
 }
 
 const signInSchema = z.object({
   email: z.email("Adresse e-mail invalide."),
-  password: z.string().min(1, "Indique ton mot de passe."),
+  password: z.string().min(1, "Indiquez votre mot de passe."),
   suite: z.string().optional(),
 });
 

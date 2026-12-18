@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export default function PaymentsPage() {
   return (
     <>
-      <PageTitle lead="TrainIT utilise Stripe pour te verser le prix de tes séances.">Paiements</PageTitle>
+      <PageTitle lead="TrainIT utilise Stripe pour vous verser le prix de vos séances.">Paiements</PageTitle>
       <Suspense fallback={<LoadingCard />}>
         <PayoutStatus />
       </Suspense>
@@ -28,11 +28,11 @@ async function PayoutStatus() {
   return (
     <Card>
       {coach?.stripe_charges_enabled ? (
-        <p className="font-medium text-success">Tes paiements sont activés.</p>
+        <p className="font-medium text-club">Vos paiements sont activés.</p>
       ) : (
         <>
           <p className="text-sm text-muted">
-            Pour recevoir tes paiements, Stripe a besoin de ton identité et de ton IBAN. Ça prend environ
+            Pour recevoir vos paiements, Stripe a besoin de votre identité et de votre IBAN. Comptez environ
             5 minutes.
           </p>
           <form action={startPayoutOnboarding} className="mt-4">

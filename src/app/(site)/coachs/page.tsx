@@ -1,4 +1,3 @@
-import { BellRing } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -13,26 +12,21 @@ import { searchCoaches } from "@/lib/data/coaches";
 export const metadata: Metadata = {
   title: "Trouver un coach sportif à Bordeaux",
   description:
-    "Compare les coachs sportifs diplômés de Bordeaux par sport, quartier et tarif, puis réserve en ligne.",
+    "Comparez les coachs sportifs diplômés de Bordeaux par sport, quartier et tarif, puis réservez en ligne.",
 };
 
 export default function CoachsPage({ searchParams }: PageProps<"/coachs">) {
   return (
     <>
-      <section className="px-3 pt-3">
-        <div className="grain rounded-5xl bg-ink text-white">
-          <Container className="py-14 sm:py-20">
-            <h1 className="font-display text-5xl leading-[0.95] font-extrabold sm:text-7xl">
-              Trouve <span className="text-lime">ton</span> coach.
-            </h1>
-            <p className="mt-4 text-lg text-white/70">Uniquement des coachs aux diplômes vérifiés, à Bordeaux et alentours.</p>
-            <Suspense fallback={<SearchForm tone="dark" className="mt-8 max-w-3xl" />}>
-              <SearchWithParams searchParams={searchParams} />
-            </Suspense>
-          </Container>
-        </div>
+      <section className="border-b border-line bg-linen">
+        <Container className="py-10">
+          <h1 className="text-[32px] font-semibold sm:text-[40px]">Coachs sportifs à Bordeaux</h1>
+          <Suspense fallback={<SearchForm className="mt-6 max-w-[760px]" />}>
+            <SearchWithParams searchParams={searchParams} />
+          </Suspense>
+        </Container>
       </section>
-      <Container className="py-12">
+      <Container className="py-10">
         <Suspense fallback={<ResultsSkeleton />}>
           <Results searchParams={searchParams} />
         </Suspense>
@@ -51,7 +45,7 @@ async function readFilters(searchParams: PageProps<"/coachs">["searchParams"]) {
 
 async function SearchWithParams({ searchParams }: Pick<PageProps<"/coachs">, "searchParams">) {
   const { sport, place } = await readFilters(searchParams);
-  return <SearchForm tone="dark" defaultSport={sport} defaultPlace={place} className="mt-8 max-w-3xl" />;
+  return <SearchForm defaultSport={sport} defaultPlace={place} className="mt-6 max-w-[760px]" />;
 }
 
 async function Results({ searchParams }: Pick<PageProps<"/coachs">, "searchParams">) {
@@ -60,40 +54,37 @@ async function Results({ searchParams }: Pick<PageProps<"/coachs">, "searchParam
 
   return (
     <>
-      <nav aria-label="Filtrer par sport" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2">
+      <nav aria-label="Filtrer par sport" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0">
         <Chip href="/coachs" active={!sport}>
-          Tous
+          Tous les sports
         </Chip>
         {SPORTS.map((s) => (
           <Chip key={s.slug} href={`/coachs?sport=${s.slug}`} active={sport === s.slug}>
-            {s.emoji} {s.label}
+            {s.label}
           </Chip>
         ))}
       </nav>
 
-      <p className="mt-8 text-sm font-medium text-muted">
+      <p className="mt-8 text-[15px] text-muted">
         {coaches.length} coach{coaches.length > 1 ? "s" : ""}
-        {sport ? ` · ${sportLabel(sport)}` : ""}
+        {sport ? ` en ${sportLabel(sport).toLowerCase()}` : ""}
         {place ? ` · ${place}` : ""}
       </p>
 
       {coaches.length ? (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4">
           {coaches.map((coach) => (
             <CoachCard key={coach.id} coach={coach} />
           ))}
         </div>
       ) : (
-        <div className="mt-4 flex flex-col items-center rounded-5xl bg-card px-6 py-16 text-center ring-1 ring-line">
-          <span className="grid size-14 place-items-center rounded-2xl bg-lime">
-            <BellRing className="size-6" aria-hidden />
-          </span>
-          <p className="mt-6 font-display text-3xl font-extrabold">Les premiers coachs arrivent.</p>
-          <p className="mt-3 max-w-md text-muted">
-            TrainIT ouvre à Bordeaux. Crée ton compte pour être prévenu dès qu&apos;un coach est disponible près
-            de chez toi.
+        <div className="mt-4 rounded-[12px] border border-line px-6 py-16 text-center">
+          <p className="text-2xl font-semibold">Les premiers coachs arrivent bientôt.</p>
+          <p className="mx-auto mt-3 max-w-md leading-relaxed text-body">
+            TrainIT ouvre à Bordeaux. Créez votre compte pour être prévenu dès qu&apos;un coach est disponible
+            près de chez vous.
           </p>
-          <ButtonLink href="/inscription" size="lg" className="mt-8">
+          <ButtonLink href="/inscription" className="mt-8">
             Créer mon compte
           </ButtonLink>
         </div>
@@ -108,8 +99,8 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition",
-        active ? "bg-ink text-white" : "bg-card ring-1 ring-line hover:ring-ink",
+        "shrink-0 rounded-[8px] border px-4 py-2 text-sm whitespace-nowrap transition-colors",
+        active ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink",
       )}
     >
       {children}
@@ -119,9 +110,9 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
 
 function ResultsSkeleton() {
   return (
-    <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy>
-      {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="h-56 animate-pulse rounded-4xl bg-card" />
+    <div className="mt-16 grid gap-4" aria-busy>
+      {Array.from({ length: 3 }, (_, i) => (
+        <div key={i} className="h-52 animate-pulse rounded-[12px] bg-linen" />
       ))}
     </div>
   );
