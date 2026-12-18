@@ -12,9 +12,10 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       </div>
       <div className="hidden bg-linen p-4 lg:block">
         <Photo
+          src="/photos/course-noir-blanc.jpg"
           className="h-full min-h-[600px] w-full"
-          alt="Séance de coaching sportif à Bordeaux"
-          caption="Photo : coach et sportive, échauffement en extérieur"
+          alt="Une coureuse en pleine course, en noir et blanc"
+          sizes="50vw"
           priority
         />
       </div>

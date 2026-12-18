@@ -4,7 +4,7 @@ import { SearchForm } from "@/components/search-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Eyebrow, SectionTitle } from "@/components/ui/container";
 import { Photo } from "@/components/ui/photo";
-import { AREAS, SPORTS } from "@/lib/content/sports";
+import { AREAS, FEATURED_SPORTS, SPORTS } from "@/lib/content/sports";
 
 const STEPS = [
   {
@@ -90,9 +90,10 @@ export default function HomePage() {
             </ul>
           </div>
           <Photo
+            src="/photos/squat-salle.jpg"
             className="aspect-[4/5] w-full lg:aspect-[5/6]"
-            alt="Un coach accompagne une sportive pendant une séance sur les quais de Bordeaux"
-            caption="Photo : séance de coaching sur les quais, lumière du matin"
+            alt="Une sportive en squat avec une barre, en salle"
+            position="center 40%"
             priority
           />
         </Container>
@@ -107,11 +108,17 @@ export default function HomePage() {
               Tous les coachs
             </Link>
           </div>
-          <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {SPORTS.map((sport) => (
+          <ul className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">
+            {FEATURED_SPORTS.map((sport) => (
               <li key={sport.slug}>
                 <Link href={`/coachs?sport=${sport.slug}`} className="group block">
-                  <Photo className="aspect-[4/3]" alt={sport.photo} caption={sport.photo} sizes="25vw" />
+                  <Photo
+                    src={sport.photo}
+                    alt={sport.alt}
+                    position={sport.position}
+                    className="aspect-[4/5]"
+                    sizes="(min-width: 1024px) 300px, 50vw"
+                  />
                   <span className="mt-3 flex items-center justify-between text-[17px] font-semibold">
                     {sport.label}
                     <ArrowRight
@@ -124,6 +131,18 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <span className="mr-2 text-[15px] text-muted">Et aussi</span>
+            {SPORTS.filter((sport) => !FEATURED_SPORTS.some((f) => f.slug === sport.slug)).map((sport) => (
+              <Link
+                key={sport.slug}
+                href={`/coachs?sport=${sport.slug}`}
+                className="rounded-[8px] border border-line-strong px-4 py-2 text-sm transition-colors hover:border-ink"
+              >
+                {sport.label}
+              </Link>
+            ))}
+          </div>
         </Container>
       </section>
 
@@ -151,9 +170,10 @@ export default function HomePage() {
       <section className="py-16 sm:py-24">
         <Container className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <Photo
+            src="/photos/coach-salle-sourire.jpg"
             className="aspect-[4/3] w-full"
-            alt="Portrait d'un coach sportif TrainIT"
-            caption="Photo : portrait d'un coach, en tenue, au Parc Bordelais"
+            alt="Une coach sportive souriante dans sa salle"
+            position="center 62%"
           />
           <div>
             <Eyebrow>La confiance avant tout</Eyebrow>

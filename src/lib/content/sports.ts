@@ -1,12 +1,25 @@
 export const SPORTS = [
-  { slug: "musculation", label: "Musculation", photo: "Séance de musculation en salle" },
-  { slug: "remise-en-forme", label: "Remise en forme", photo: "Renforcement au Parc Bordelais" },
-  { slug: "course-a-pied", label: "Course à pied", photo: "Course sur les quais au lever du jour" },
-  { slug: "yoga", label: "Yoga", photo: "Yoga en lumière naturelle" },
-  { slug: "pilates", label: "Pilates", photo: "Pilates sur tapis" },
-  { slug: "boxe", label: "Boxe", photo: "Travail aux pattes d'ours" },
-  { slug: "cross-training", label: "Cross-training", photo: "Circuit en extérieur" },
-  { slug: "natation", label: "Natation", photo: "Bassin, entraînement technique" },
+  { slug: "musculation", label: "Musculation" },
+  { slug: "remise-en-forme", label: "Remise en forme" },
+  { slug: "course-a-pied", label: "Course à pied" },
+  { slug: "cross-training", label: "Cross-training" },
+  { slug: "yoga", label: "Yoga" },
+  { slug: "pilates", label: "Pilates" },
+  { slug: "boxe", label: "Boxe" },
+  { slug: "natation", label: "Natation" },
+  { slug: "tennis", label: "Tennis" },
+] as const;
+
+/**
+ * Sports shown as photo tiles on the home page.
+ * TODO(photos): provisional pictures supplied by Romain, licence to confirm,
+ * to be replaced by the photoshoot with real TrainIT coaches.
+ */
+export const FEATURED_SPORTS = [
+  { slug: "musculation", label: "Musculation", photo: "/photos/musculation-barre.jpg", alt: "Une sportive soulève une barre en salle", position: "center 30%" },
+  { slug: "cross-training", label: "Cross-training", photo: "/photos/cross-training.jpg", alt: "Séance de cross-training en salle", position: "center 60%" },
+  { slug: "course-a-pied", label: "Course à pied", photo: "/photos/course-ville.jpg", alt: "Un coureur en pleine foulée en ville", position: "center 55%" },
+  { slug: "remise-en-forme", label: "Remise en forme", photo: "/photos/remise-en-forme.jpg", alt: "Exercice de renforcement au mur", position: "center 45%" },
 ] as const;
 
 export const AREAS = [

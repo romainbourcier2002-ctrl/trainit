@@ -49,9 +49,9 @@ export default function DevenirCoachPage() {
             </div>
           </div>
           <Photo
+            src="/photos/cours-collectif.jpg"
             className="aspect-[4/3] w-full"
-            alt="Un coach prépare sa séance"
-            caption="Photo : coach en séance individuelle, en salle"
+            alt="Cours collectif de renforcement avec barres"
             priority
           />
         </Container>
