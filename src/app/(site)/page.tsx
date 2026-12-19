@@ -1,289 +1,223 @@
-import { ArrowRight, BadgeCheck, CalendarCheck, KeyRound, Search, ShieldCheck, Undo2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
-import { CoachTile } from "@/components/coach-card";
-import { DemoNotice } from "@/components/demo-notice";
 import { SearchForm } from "@/components/search-form";
-import { ButtonLink } from "@/components/ui/button";
-import { Container, SectionTitle } from "@/components/ui/container";
-import { Photo } from "@/components/ui/photo";
-import { AREAS, FEATURED_SPORTS, SPORTS } from "@/lib/content/sports";
-import { featuredCoaches, isDemoMode } from "@/lib/data/coaches";
-import { parisDay } from "@/lib/time/paris";
+import { SportsCarousel } from "@/components/sports-carousel";
+
+/*
+ * TrainIT's own home page, validated by Romain on 19 Dec. 2026. It does not
+ * depend on which coaches are available: no coach tiles here, on purpose.
+ */
 
 const STEPS = [
   {
-    icon: Search,
-    title: "Recherchez",
-    text: "Trouvez votre coach idéal selon vos objectifs, votre quartier et votre budget.",
+    title: "Choisissez votre coach",
+    text: "Comparez les diplômes, les avis, les prix et les disponibilités près de chez vous.",
   },
   {
-    icon: CalendarCheck,
-    title: "Réservez",
-    text: "Choisissez votre créneau et payez en ligne en toute sécurité. La confirmation est immédiate.",
+    title: "Réservez et payez en ligne",
+    text: "Votre paiement est conservé par TrainIT jusqu'à la séance. Annulation gratuite jusqu'à 24 h avant.",
   },
   {
-    icon: KeyRound,
-    title: "Validez votre séance",
-    text: "À la fin de la séance, vous donnez votre code à 6 chiffres au coach. C'est lui qui déclenche son paiement.",
+    title: "Donnez votre code au coach",
+    text: "À la fin de la séance, vous lui donnez votre code à 6 chiffres. C'est ce qui déclenche son paiement.",
   },
 ];
 
-const COMMITMENTS = [
+const icon = {
+  width: 30,
+  height: 30,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "#141414",
+  strokeWidth: 1.5,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+} as const;
+
+const PROMISES = [
   {
-    icon: BadgeCheck,
-    title: "Coachs diplômés et vérifiés",
-    text: "Tous les coachs présents sur TrainIT sont diplômés d'État ou certifiés RNCP. Chaque profil est vérifié avant sa publication.",
+    title: "Diplômes vérifiés",
+    text: "Pièce d'identité, diplôme d'État et assurance contrôlés avant chaque publication.",
+    icon: (
+      <svg {...icon}>
+        <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    ),
   },
   {
-    icon: ShieldCheck,
-    title: "Paiement sécurisé via Stripe",
-    text: "Votre paiement est conservé jusqu'à la fin de la séance. Sans votre code, le coach n'est pas payé.",
+    title: "Paiement sécurisé",
+    text: "Votre paiement est conservé jusqu'à la séance. Sans votre code, le coach n'est pas payé.",
+    icon: (
+      <svg {...icon}>
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V8a4 4 0 018 0v3" />
+      </svg>
+    ),
   },
   {
-    icon: Undo2,
-    title: "Remboursement garanti",
-    text: "Si vous annulez dans le délai indiqué par le coach, ou si la séance n'a pas lieu, vous êtes remboursé.",
+    title: "Annulation gratuite",
+    text: "Jusqu'à 24 h avant la séance, avec un remboursement intégral.",
+    icon: (
+      <svg {...icon}>
+        <rect x="4" y="5" width="16" height="16" rx="2" />
+        <path d="M4 10h16M9 3v4M15 3v4" />
+      </svg>
+    ),
+  },
+  {
+    title: "Avis vérifiés",
+    text: "Seuls les sportifs dont la séance a été validée par code peuvent laisser un avis.",
+    icon: (
+      <svg {...icon}>
+        <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z" />
+      </svg>
+    ),
   },
 ];
 
-const FAQ = [
-  {
-    q: "Comment fonctionne TrainIT ?",
-    a: "TrainIT met en relation les sportifs avec des coachs diplômés à Bordeaux. Recherchez par sport ou par quartier, consultez les profils et les créneaux, réservez et payez en ligne. Vous recevez une confirmation immédiate par e-mail.",
-  },
-  {
-    q: "Puis-je choisir mon coach ?",
-    a: "Oui, vous êtes entièrement libre. Comparez les profils, les diplômes, les avis et les tarifs, puis réservez avec le coach qui vous correspond.",
-  },
-  {
-    q: "Les coachs sont-ils vérifiés ?",
-    a: "Tous les coachs présents sur TrainIT sont diplômés d'État ou certifiés RNCP. Nous contrôlons leurs diplômes et leur carte professionnelle avant de publier leur profil.",
-  },
-  {
-    q: "Puis-je annuler une séance ?",
-    a: "Oui, depuis votre espace, jusqu'au délai indiqué par le coach (24 heures avant la séance en général). Vous êtes alors remboursé intégralement.",
-  },
-  {
-    q: "Combien coûte TrainIT pour un sportif ?",
-    a: "Rien. Il n'y a ni abonnement ni frais de service. Vous payez uniquement le prix de la séance fixé par le coach.",
-  },
+const PRO_FACTS = [
+  { value: "0 %", text: "de commission sur vos séances" },
+  { value: "14 jours", text: "d'essai gratuit, sans carte bancaire" },
+  { value: "39 €", text: "par mois pour démarrer, sans engagement" },
+  { value: "1 code", text: "à saisir après la séance pour être payé" },
 ];
+
+const QUARTIERS = ["Chartrons", "Bastide", "Caudéran", "Saint-Michel", "Saint-Seurin", "Nansouty", "Mérignac", "Talence"];
+
+const LOCAL = [
+  { slug: "renforcement", label: "Renforcement", title: "Nos coachs de renforcement" },
+  { slug: "remise-en-forme", label: "Remise en forme", title: "Nos coachs de remise en forme" },
+  { slug: "course-a-pied", label: "Running", title: "Nos coachs de running" },
+  { slug: "yoga", label: "Yoga", title: "Nos profs de yoga" },
+  { slug: "boxe", label: "Boxe", title: "Nos coachs de boxe" },
+];
+
+const wrap = "mx-auto w-full max-w-[1160px] px-5 sm:px-10 xl:px-0";
+const eyebrow = "text-[13px] font-semibold tracking-[0.06em] text-muted";
+const h2 = "mt-[18px] max-w-[760px] text-[34px] leading-[1.1] font-normal tracking-[-0.02em] sm:text-[44px]";
+
+function Eyebrow({ children, light }: { children: string; light?: boolean }) {
+  return (
+    <>
+      <p className={light ? `${eyebrow} text-[#b9e3cc]` : eyebrow}>{children}</p>
+      <span aria-hidden className="mt-2.5 -ml-5 block h-0.5 w-10 bg-action" />
+    </>
+  );
+}
 
 export default function HomePage() {
   return (
     <>
-      {/* Hero: one question, as on Planity */}
-      <section className="border-b border-line bg-linen">
-        <Container className="grid items-center gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:py-16">
-          <div>
-            <h1 className="text-[44px] leading-[1.05] font-semibold sm:text-[56px]">
-              Plus jamais seuls pour atteindre vos objectifs sportifs
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-body">
-              Réservez votre coach sportif en toute simplicité et atteignez vos objectifs avec un accompagnement
-              personnalisé. Fiable, sécurisé, efficace.
-            </p>
-            <SearchForm className="mt-9 max-w-[680px]" />
-            <p className="mt-5 text-sm text-body">
-              Réservation en ligne 24/7 <span className="px-1.5 text-line-strong">•</span> Coachs diplômés et
-              vérifiés <span className="px-1.5 text-line-strong">•</span> Paiement sécurisé
-            </p>
-          </div>
-          <Photo
-            src="/photos/coach-salle-sourire.jpg"
-            alt="Une coach sportive sourit pendant une séance en salle"
-            priority
-            position="center 30%"
-            className="hidden aspect-[4/5] max-h-[560px] lg:block"
-            sizes="(min-width: 1024px) 480px, 0px"
-          />
-        </Container>
+      <section className="relative flex min-h-[640px] items-center justify-center overflow-hidden lg:h-[780px]">
+        <Image
+          src="/photos/accueil-piste.jpg"
+          alt="Des sportifs et leur coach sur une piste d'athlétisme"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: "center 40%" }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(20_20_20/0.55)_0%,rgb(20_20_20/0.35)_45%,rgb(20_20_20/0.5)_100%)]" />
+        <div className="relative flex w-full max-w-[910px] flex-col items-center px-5 pt-24 pb-16 text-center sm:px-10">
+          <h1 className="text-[38px] leading-[1.08] font-medium tracking-[-0.025em] text-white sm:text-[48px]">
+            Réservez votre coach sportif
+          </h1>
+          <p className="mt-4 text-[17px] text-[#f1eee8]">
+            Diplômé <span aria-hidden>&nbsp;•&nbsp;</span> Vérifié <span aria-hidden>&nbsp;•&nbsp;</span> À Bordeaux
+          </p>
+          <SearchForm className="mt-9 w-full max-w-[870px] text-left" />
+        </div>
       </section>
 
-      {/* Sports */}
-      <section>
-        <Container className="py-16">
-          <SectionTitle>Quel sport voulez-vous pratiquer ?</SectionTitle>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURED_SPORTS.map((sport) => (
-              <Link key={sport.slug} href={`/coachs?sport=${sport.slug}`} className="group">
-                <Photo
-                  src={sport.photo}
-                  alt={sport.alt}
-                  position={sport.position}
-                  className="aspect-[4/3]"
-                  sizes="(min-width: 1024px) 290px, 50vw"
-                />
-                <p className="mt-3 flex items-center justify-between text-[17px] font-semibold">
-                  {sport.label}
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={1.75} aria-hidden />
-                </p>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-8 flex flex-wrap gap-2">
-            {SPORTS.filter((sport) => !FEATURED_SPORTS.some((featured) => featured.slug === sport.slug)).map((sport) => (
-              <Link
-                key={sport.slug}
-                href={`/coachs?sport=${sport.slug}`}
-                className="rounded-[8px] border border-line-strong px-4 py-2 text-sm text-ink transition-colors hover:border-ink"
-              >
-                {sport.label}
-              </Link>
-            ))}
-          </div>
-        </Container>
+      <section className="pt-[120px]">
+        <SportsCarousel />
       </section>
 
-      {/* Coaches near you, with their slots */}
-      <section className="border-y border-line bg-linen">
-        <Container className="py-16">
-          <div className="flex items-end justify-between gap-6">
-            <div>
-              <SectionTitle>Coachs disponibles près de chez vous</SectionTitle>
-              <p className="mt-2 text-body">Cliquez sur un créneau pour réserver directement.</p>
-            </div>
-            <Link href="/coachs" className="hidden text-[15px] font-medium text-ink underline underline-offset-4 sm:inline">
-              Voir tous les coachs
-            </Link>
-          </div>
-          <Suspense fallback={<TilesSkeleton />}>
-            <FeaturedCoaches />
-          </Suspense>
-        </Container>
+      <section className={`${wrap} pt-[140px]`}>
+        <Eyebrow>COMMENT ÇA MARCHE</Eyebrow>
+        <h2 className={h2}>Vous payez en ligne, le coach est payé après la séance</h2>
+        <ol className="mt-12 grid overflow-hidden rounded-[12px] border border-[#e2ddd4] md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li
+              key={step.title}
+              className="flex flex-col gap-3 border-[#e2ddd4] p-9 not-first:border-t md:not-first:border-t-0 md:not-first:border-l"
+            >
+              <span className="text-[40px] leading-none font-normal">{index + 1}</span>
+              <h3 className="mt-6 text-lg font-semibold">{step.title}</h3>
+              <p className="text-base leading-normal text-body">{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* How it works */}
-      <section id="fonctionnement">
-        <Container className="py-16">
-          <SectionTitle>Comment fonctionne TrainIT</SectionTitle>
-          <ol className="mt-10 grid gap-10 md:grid-cols-3">
-            {STEPS.map(({ icon: Icon, title, text }, index) => (
-              <li key={title}>
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-full border border-line-strong text-[15px] font-semibold">
-                    {index + 1}
-                  </span>
-                  <Icon className="size-5 text-ink" strokeWidth={1.5} aria-hidden />
-                </div>
-                <h3 className="mt-5 text-xl font-semibold">{title}</h3>
-                <p className="mt-2 leading-relaxed text-body">{text}</p>
+      <section className="mt-[140px] bg-linen">
+        <div className={`${wrap} py-[110px]`}>
+          <Eyebrow>NOS ENGAGEMENTS</Eyebrow>
+          <h2 className={h2}>Des coachs vérifiés, des séances garanties</h2>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PROMISES.map((item) => (
+              <li key={item.title} className="flex flex-col gap-3 rounded-[12px] bg-white p-8">
+                {item.icon}
+                <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
+                <p className="text-base leading-normal text-body">{item.text}</p>
               </li>
             ))}
-          </ol>
-        </Container>
+          </ul>
+        </div>
       </section>
 
-      {/* Commitments */}
-      <section className="border-t border-line">
-        <Container className="py-16">
-          <SectionTitle>Nos engagements</SectionTitle>
-          <p className="mt-3 max-w-2xl text-body">
-            Nous plaçons la sécurité, la fiabilité et la transparence au cœur de notre plateforme.
-          </p>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {COMMITMENTS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-[12px] border border-line p-6">
-                <Icon className="size-6 text-ink" strokeWidth={1.5} aria-hidden />
-                <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-                <p className="mt-2 leading-relaxed text-body">{text}</p>
-              </div>
+      <section className="bg-ink">
+        <div className={`${wrap} py-[110px]`}>
+          <Eyebrow light>TRAINIT PRO</Eyebrow>
+          <h2 className={`${h2} text-white`}>Vous êtes coach sportif ? Remplissez votre agenda, sans commission.</h2>
+          <ul className="mt-12 grid overflow-hidden rounded-[12px] border border-[#2e2c29] sm:grid-cols-2 lg:grid-cols-4">
+            {PRO_FACTS.map((fact) => (
+              <li
+                key={fact.value}
+                className="flex flex-col gap-3 border-[#2e2c29] p-8 not-first:border-t sm:nth-2:border-t-0 sm:even:border-l lg:not-first:border-t-0 lg:not-first:border-l"
+              >
+                <span className="text-[44px] leading-none font-normal tracking-[-0.02em] text-white">{fact.value}</span>
+                <span className="text-base leading-normal text-[#d6d1c8]">{fact.text}</span>
+              </li>
             ))}
-          </div>
-        </Container>
+          </ul>
+          <Link
+            href="/devenir-coach"
+            className="mt-12 inline-block rounded-[8px] bg-white px-6 py-[14px] text-[15px] font-semibold text-ink hover:bg-linen"
+          >
+            Découvrir TrainIT Pro
+          </Link>
+        </div>
       </section>
 
-      {/* For coaches: one link, the offer lives on its own page */}
-      <section>
-        <Container className="pb-16">
-          <div className="grid items-center gap-10 overflow-hidden rounded-[16px] bg-ink text-white lg:grid-cols-[1fr_0.8fr]">
-            <div className="p-10 lg:p-14">
-              <p className="text-sm font-semibold text-white/70">Vous êtes coach ?</p>
-              <h2 className="mt-3 text-[32px] leading-tight font-semibold">
-                Rejoignez TrainIT et développez votre clientèle dès aujourd&apos;hui
-              </h2>
-              <p className="mt-4 max-w-lg leading-relaxed text-white/75">
-                Votre profil vérifié, vos réservations, vos paiements et votre suivi client au même endroit.
-                Aucune commission sur vos séances.
-              </p>
-              <ButtonLink href="/devenir-coach" size="lg" className="mt-8">
-                Découvrir l&apos;offre coach
-              </ButtonLink>
+      <section className={`${wrap} py-[120px]`}>
+        <Eyebrow>PARTOUT À BORDEAUX</Eyebrow>
+        <h2 className={h2}>Trouvez votre coach sportif dans votre quartier</h2>
+        <div className="mt-12 grid gap-10 sm:grid-cols-3 lg:grid-cols-5">
+          {LOCAL.map((column) => (
+            <div key={column.slug}>
+              <h3 className="text-[17px] font-semibold">{column.label}</h3>
+              <p className="mt-1 min-h-11 text-[15px] text-muted">{column.title} à Bordeaux</p>
+              <ul className="mt-4 flex flex-col gap-2.5 text-[15px] text-body">
+                {QUARTIERS.map((quartier) => (
+                  <li key={quartier}>
+                    <Link
+                      href={`/coachs?sport=${column.slug}&lieu=${encodeURIComponent(quartier)}`}
+                      aria-label={`${column.label} ${quartier}`}
+                      className="hover:text-ink hover:underline"
+                    >
+                      {quartier}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <Photo
-              src="/photos/cours-collectif.jpg"
-              alt="Un coach anime une séance collective"
-              className="hidden h-full min-h-[360px] rounded-none lg:block"
-              sizes="(min-width: 1024px) 520px, 0px"
-            />
-          </div>
-        </Container>
-      </section>
-
-      {/* FAQ + local SEO */}
-      <section className="border-t border-line bg-linen">
-        <Container className="grid gap-12 py-16 lg:grid-cols-[1fr_1.2fr]">
-          <div>
-            <SectionTitle>Questions fréquentes</SectionTitle>
-            <h2 className="mt-12 text-lg font-semibold">Coachs sportifs par quartier</h2>
-            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-body">
-              {AREAS.map((area) => (
-                <li key={area}>
-                  <Link href={`/coachs?lieu=${encodeURIComponent(area)}`} className="hover:text-ink hover:underline">
-                    Coach sportif {area}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="divide-y divide-line-strong border-y border-line-strong">
-            {FAQ.map(({ q, a }) => (
-              <details key={q} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
-                  {q}
-                  <span aria-hidden className="text-2xl font-normal text-muted transition-transform group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 leading-relaxed text-body">{a}</p>
-              </details>
-            ))}
-          </div>
-        </Container>
+          ))}
+        </div>
       </section>
     </>
-  );
-}
-
-async function FeaturedCoaches() {
-  const coaches = await featuredCoaches(4);
-  const today = parisDay(new Date());
-  if (!coaches.length) {
-    return (
-      <p className="mt-8 rounded-[12px] border border-line bg-white px-6 py-10 text-center text-body">
-        Les premiers coachs arrivent bientôt à Bordeaux.
-      </p>
-    );
-  }
-  return (
-    <>
-      {isDemoMode() ? <DemoNotice className="mt-6" /> : null}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {coaches.map((coach) => (
-          <CoachTile key={coach.id} coach={coach} today={today} />
-        ))}
-      </div>
-    </>
-  );
-}
-
-function TilesSkeleton() {
-  return (
-    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy>
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="h-[420px] animate-pulse rounded-[12px] bg-white" />
-      ))}
-    </div>
   );
 }

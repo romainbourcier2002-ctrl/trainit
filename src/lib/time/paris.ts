@@ -54,6 +54,18 @@ export function formatHour(iso: string): string {
   const minute = parts.find((part) => part.type === "minute")?.value ?? "00";
   return `${Number(hour)}h${minute}`;
 }
+/** "7:00", "18:30", as on the mockups. */
+export function formatClock(iso: string): string {
+  const { hour, minute } = partsOf(new Date(iso));
+  return `${hour}:${String(minute).padStart(2, "0")}`;
+}
+
+/** Paris hour of an instant, with minutes as a fraction (18:30 = 18.5). */
+export function parisHour(iso: string): number {
+  const { hour, minute } = partsOf(new Date(iso));
+  return hour + minute / 60;
+}
+
 export const formatDayShort = (ymd: string) => fmt({ weekday: "short", day: "numeric", month: "short" }).format(parisTime(ymd, 12));
 export const formatWeekday = (ymd: string) => fmt({ weekday: "short" }).format(parisTime(ymd, 12)).replace(".", "");
 export const formatDayNumber = (ymd: string) => fmt({ day: "numeric", month: "short" }).format(parisTime(ymd, 12)).replace(".", "");

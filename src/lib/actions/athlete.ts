@@ -70,7 +70,7 @@ export async function submitReview(_: ActionState, formData: FormData): Promise<
   const db = createAdminClient();
   const { data: booking } = await db
     .from("bookings")
-    .select("id, coach_id, status")
+    .select("id, coach_id, status, service_id")
     .eq("id", parsed.data.booking_id)
     .eq("athlete_id", user.id)
     .maybeSingle();
@@ -81,12 +81,14 @@ export async function submitReview(_: ActionState, formData: FormData): Promise<
   const author = [user.profile.first_name, user.profile.last_name ? `${user.profile.last_name[0]}.` : null]
     .filter(Boolean)
     .join(" ");
+  const { data: service } = await db.from("services").select("title").eq("id", booking.service_id).maybeSingle();
   const { error } = await db.from("reviews").insert({
     ...parsed.data,
     comment: parsed.data.comment || null,
     coach_id: booking.coach_id,
     athlete_id: user.id,
     author_name: author || "Sportif TrainIT",
+    service_title: service?.title ?? null,
   });
   if (error?.code === "23505") return { error: "Vous avez déjà donné votre avis sur cette séance." };
   if (error) return { error: "L'avis n'a pas pu être enregistré. Réessayez." };

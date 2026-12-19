@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
+/*
+ * Wordmark "trainit" (Romain's two versions): "train" filled, "it" outlined.
+ * Black on light backgrounds, white on dark ones. Drawn as paths so it looks
+ * the same everywhere, whatever fonts the visitor has.
+ */
+const TRAIN = "M13.5 0.6Q9.5 0.6 7.4 -1.6Q5.2 -3.8 5.2 -8.2V-28.7H0.8V-34.9H5.7L8.5 -43.1H14.2V-34.9H20.8V-28.7H14.2V-10.6Q14.2 -8.1 15.1 -6.9Q16.1 -5.7 18.1 -5.7Q19.2 -5.7 21.2 -6.1V-0.5Q17.8 0.6 13.5 0.6ZM23.6 0V-26.7Q23.6 -29.6 23.5 -31.5Q23.4 -33.4 23.3 -34.9H32Q32.1 -34.3 32.2 -31.3Q32.4 -28.4 32.4 -27.4H32.5Q33.8 -31.1 34.9 -32.6Q35.9 -34.1 37.3 -34.8Q38.7 -35.5 40.9 -35.5Q42.6 -35.5 43.7 -35.1V-27.5Q41.5 -28 39.8 -28Q36.4 -28 34.5 -25.2Q32.6 -22.5 32.6 -17.1V0ZM54.3 0.6Q49.3 0.6 46.4 -2.1Q43.6 -4.9 43.6 -9.9Q43.6 -15.3 47.1 -18.1Q50.7 -20.9 57.4 -21L64.9 -21.1V-22.9Q64.9 -26.3 63.7 -28Q62.5 -29.6 59.8 -29.6Q57.3 -29.6 56.1 -28.5Q54.9 -27.4 54.6 -24.7L45.2 -25.2Q46 -30.3 49.8 -32.9Q53.6 -35.5 60.2 -35.5Q66.8 -35.5 70.3 -32.3Q73.9 -29 73.9 -23V-10.3Q73.9 -7.4 74.6 -6.3Q75.2 -5.2 76.8 -5.2Q77.8 -5.2 78.8 -5.3V-0.5Q78 -0.3 77.3 -0.1Q76.7 0.1 76 0.2Q75.4 0.3 74.7 0.3Q74 0.4 73 0.4Q69.6 0.4 67.9 -1.3Q66.3 -3 66 -6.2H65.8Q62 0.6 54.3 0.6ZM64.9 -16.1 60.2 -16.1Q57.1 -16 55.7 -15.4Q54.4 -14.8 53.7 -13.7Q53 -12.5 53 -10.6Q53 -8.1 54.2 -6.9Q55.3 -5.7 57.2 -5.7Q59.4 -5.7 61.1 -6.8Q62.9 -8 63.9 -10Q64.9 -12.1 64.9 -14.4ZM80 -41.2V-47.8H89V-41.2ZM80 0V-34.9H89V0ZM117.9 0V-19.6Q117.9 -28.7 111.7 -28.7Q108.4 -28.7 106.4 -25.9Q104.4 -23.1 104.4 -18.7V0H95.3V-27.1Q95.3 -29.9 95.2 -31.7Q95.2 -33.5 95.1 -34.9H103.7Q103.8 -34.3 104 -31.6Q104.1 -28.9 104.1 -27.9H104.2Q106.1 -31.9 108.8 -33.7Q111.6 -35.5 115.5 -35.5Q121 -35.5 124 -32.1Q126.9 -28.7 126.9 -22.1V0Z";
+const IT = "M132.6 -41.2V-47.8H141.7V-41.2ZM132.6 0V-34.9H141.7V0ZM156.9 0.6Q152.9 0.6 150.7 -1.6Q148.6 -3.8 148.6 -8.2V-28.7H144.2V-34.9H149L151.9 -43.1H157.5V-34.9H164.1V-28.7H157.5V-10.6Q157.5 -8.1 158.5 -6.9Q159.5 -5.7 161.5 -5.7Q162.6 -5.7 164.5 -6.1V-0.5Q161.2 0.6 156.9 0.6Z";
+
 export function Logo({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
+  const color = tone === "light" ? "#ffffff" : "#141414";
   return (
-    <Link
-      href="/"
-      aria-label="TrainIT, accueil"
-      className={cn(
-        "inline-flex items-center gap-2 text-[22px] font-bold tracking-[-0.03em]",
-        tone === "light" ? "text-white" : "text-ink",
-        className,
-      )}
-    >
-      <span aria-hidden className={cn("size-2.5 rounded-[3px]", tone === "light" ? "bg-white" : "bg-ink")} />
-      TrainIT
+    <Link href="/" aria-label="TrainIT, accueil" className={cn("inline-flex shrink-0", className)}>
+      <svg viewBox="-1 -49.5 162 51" height="24" aria-hidden className="block h-6 w-auto overflow-visible">
+        <path d={TRAIN} fill={color} />
+        <path d={IT} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
     </Link>
   );
 }

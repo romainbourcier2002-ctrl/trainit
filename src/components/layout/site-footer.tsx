@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Container } from "@/components/ui/container";
-import { AREAS } from "@/lib/content/sports";
 import { Logo } from "./logo";
 
 const COLUMNS = [
@@ -15,64 +13,50 @@ const COLUMNS = [
   {
     title: "Coachs",
     links: [
-      { href: "/devenir-coach", label: "Rejoindre TrainIT" },
-      { href: "/devenir-coach/tarifs", label: "Tarifs coachs" },
+      { href: "/devenir-coach", label: "TrainIT Pro" },
+      { href: "/devenir-coach/tarifs", label: "Tarifs" },
       { href: "/connexion", label: "Espace coach" },
     ],
   },
   {
     title: "TrainIT",
     links: [
+      { href: "/mentions-legales", label: "Contact" },
+      { href: "/cgu", label: "Charte des avis" },
+    ],
+  },
+  {
+    title: "Informations légales",
+    links: [
+      { href: "/cgu", label: "CGU et CGV" },
+      { href: "/confidentialite", label: "Confidentialité et cookies" },
       { href: "/mentions-legales", label: "Mentions légales" },
-      { href: "/cgu", label: "CGU" },
-      { href: "/cgv", label: "CGV" },
-      { href: "/confidentialite", label: "Confidentialité" },
-      { href: "/cookies", label: "Cookies" },
     ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto bg-ink text-white">
-      <Container className="grid gap-12 py-16 md:grid-cols-[1.3fr_repeat(3,1fr)]">
-        <div className="space-y-4">
+    <footer className="mt-auto bg-ink text-[#d6d1c8]">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-8 px-5 pt-14 pb-10 text-sm sm:px-10">
+        <div className="flex flex-col gap-2.5">
           <Logo tone="light" />
-          <p className="max-w-xs text-[15px] leading-relaxed text-white/60">
-            Les coachs sportifs diplômés de Bordeaux, réservables en ligne.
-          </p>
+          <p>Le coaching sportif réservé en ligne, à Bordeaux.</p>
         </div>
         {COLUMNS.map((column) => (
-          <div key={column.title}>
-            <h2 className="text-[13px] font-semibold tracking-[0.12em] text-white/50 uppercase">{column.title}</h2>
-            <ul className="mt-4 space-y-3 text-[15px]">
-              {column.links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-white/80 hover:text-white">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div key={column.title} className="flex flex-col gap-2">
+            <h2 className="font-semibold text-white">{column.title}</h2>
+            {column.links.map((link) => (
+              <Link key={link.label} href={link.href} className="hover:text-white">
+                {link.label}
+              </Link>
+            ))}
           </div>
         ))}
-      </Container>
-      <Container className="border-t border-white/10 py-8">
-        <p className="text-[13px] font-semibold tracking-[0.12em] text-white/50 uppercase">Coachs par quartier</p>
-        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          {AREAS.map((area) => (
-            <li key={area}>
-              <Link href={`/coachs?lieu=${encodeURIComponent(area)}`} className="text-white/60 hover:text-white">
-                Coach sportif {area}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Container>
-      <Container className="flex flex-wrap justify-between gap-2 border-t border-white/10 py-6 text-[13px] text-white/50">
-        <span>© TrainIT · Bordeaux</span>
-        <span>Paiements sécurisés par Stripe</span>
-      </Container>
+      </div>
+      <div className="mx-auto max-w-[1280px] px-5 pb-8 text-[13px] text-[#a8a399] sm:px-10">
+        <p className="border-t border-[#2e2c29] pt-5">© 2026 TrainIT · Paiements sécurisés par Stripe</p>
+      </div>
     </footer>
   );
 }

@@ -3,11 +3,12 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * primary = green, the only filled clickable colour on the site. Use one per
- * screen area, for the action that moves a booking or a subscription forward.
- * outline = secondary actions. There are no black buttons.
+ * primary = green, kept for booking: réserver, choisir une séance, payer,
+ * valider une séance (decision 3 of the site plan).
+ * ink = black, for every other main action (rechercher, se connecter…).
+ * outline = secondary actions.
  */
-type Variant = "primary" | "outline" | "ghost" | "light" | "link";
+type Variant = "primary" | "ink" | "outline" | "ghost" | "light" | "link";
 type Size = "sm" | "md" | "lg";
 
 const base =
@@ -15,6 +16,7 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: "bg-action text-white hover:bg-action-hover active:bg-action-hover",
+  ink: "bg-ink text-white hover:bg-[#2b2a28] active:bg-[#2b2a28]",
   outline: "border border-line-strong bg-white text-ink hover:border-ink",
   ghost: "text-ink hover:bg-linen",
   light: "bg-white text-ink hover:bg-linen",

@@ -1,41 +1,30 @@
-import { Search } from "lucide-react";
 import { PLACES, SPORTS } from "@/lib/content/sports";
 import { cn } from "@/lib/cn";
 
 /**
- * Planity-style search: "Quel sport ?" / "Où ?" with autocomplete.
+ * Home search, as on Planity: what, where, and a black button.
  * A plain GET form with native suggestions, so it works without JavaScript.
  */
-export function SearchForm({
-  defaultSport,
-  defaultPlace,
-  className,
-  size = "lg",
-}: {
-  defaultSport?: string;
-  defaultPlace?: string;
-  className?: string;
-  size?: "md" | "lg";
-}) {
-  const tall = size === "lg" ? "min-h-[72px]" : "min-h-[60px]";
+export function SearchForm({ className }: { className?: string }) {
+  const field = "flex flex-1 flex-col gap-1 px-5 py-2.5";
+  const input = "w-full bg-transparent p-0 text-base text-ink placeholder:text-muted focus:outline-none";
   return (
     <form
       action="/coachs"
       role="search"
       className={cn(
-        "grid overflow-hidden rounded-[12px] border border-line-strong bg-white shadow-[0_8px_24px_rgb(20_20_20/0.06)] sm:grid-cols-[1fr_1fr_auto]",
+        "flex flex-wrap rounded-[12px] bg-white p-2.5 shadow-[0_10px_30px_rgb(0_0_0/0.18)] sm:flex-nowrap",
         className,
       )}
     >
-      <label className={cn("flex flex-col justify-center gap-0.5 border-b border-line px-5 py-2.5 sm:border-r sm:border-b-0", tall)}>
-        <span className="text-xs font-semibold text-ink">Quel sport ?</span>
+      <label className={cn(field, "basis-[260px] sm:flex-[1.5]")}>
+        <span className="text-[13px] text-muted">Que cherchez-vous ?</span>
         <input
           name="sport"
           list="sports-suggestions"
-          defaultValue={defaultSport}
           autoComplete="off"
-          placeholder="Musculation, yoga…"
-          className="bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
+          placeholder="Spécialité ou nom d'un coach"
+          className={input}
         />
         <datalist id="sports-suggestions">
           {SPORTS.map((sport) => (
@@ -43,31 +32,21 @@ export function SearchForm({
           ))}
         </datalist>
       </label>
-      <label className={cn("flex flex-col justify-center gap-0.5 px-5 py-2.5", tall)}>
-        <span className="text-xs font-semibold text-ink">Où ?</span>
-        <input
-          name="lieu"
-          list="places-suggestions"
-          defaultValue={defaultPlace}
-          autoComplete="off"
-          placeholder="Quartier ou ville"
-          className="bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
-        />
+      <label className={cn(field, "basis-[220px] sm:border-l sm:border-line")}>
+        <span className="text-[13px] text-muted">Où ?</span>
+        <input name="lieu" list="places-suggestions" autoComplete="off" placeholder="Quartier, adresse" className={input} />
         <datalist id="places-suggestions">
           {PLACES.map((place) => (
             <option key={place} value={place} />
           ))}
         </datalist>
       </label>
-      <div className="p-2">
-        <button
-          type="submit"
-          className="flex h-full min-h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-action px-7 text-[15px] font-semibold text-white transition-colors hover:bg-action-hover"
-        >
-          <Search className="size-4" strokeWidth={2} aria-hidden />
-          Rechercher
-        </button>
-      </div>
+      <button
+        type="submit"
+        className="min-h-[56px] w-full shrink-0 rounded-[8px] bg-ink px-8 text-[15px] font-semibold text-white transition-colors hover:bg-[#2b2a28] sm:w-auto"
+      >
+        Rechercher
+      </button>
     </form>
   );
 }

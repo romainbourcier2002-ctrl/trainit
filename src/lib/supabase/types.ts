@@ -140,6 +140,7 @@ export type ReviewRow = {
   rating_listening: number;
   rating_results: number;
   comment: string | null;
+  service_title: string | null;
   is_hidden: boolean;
   created_at: Timestamp;
 };
