@@ -1,8 +1,9 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Menu, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { PLACES, SPORTS, sportLabel } from "@/lib/content/sports";
@@ -17,58 +18,117 @@ const WHEN_OPTIONS = [
   { value: "weekend", label: "Ce week-end" },
 ];
 
-export function LiveHeaderBar() {
+/** Shortcuts to the main specialities, as Planity lists its trades. */
+const SHORTCUTS = [
+  { slug: "renforcement", label: "Renforcement" },
+  { slug: "remise-en-forme", label: "Remise en forme" },
+  { slug: "course-a-pied", label: "Running" },
+  { slug: "yoga", label: "Yoga" },
+  { slug: "boxe", label: "Boxe" },
+  { slug: "pilates", label: "Pilates" },
+];
+
+export function LiveHeader() {
   const pathname = usePathname();
   const params = useSearchParams();
-  if (pathname === "/coachs") {
-    const sport = params.get("sport") ?? undefined;
+  const home = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!home) return;
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [home]);
+
+  if (home) {
     return (
-      <HeaderBar
-        wide
-        search={{
-          mode: "results",
-          sport: sport ? sportLabel(sport) : undefined,
-          place: params.get("lieu") ?? undefined,
-          when: params.get("quand") ?? undefined,
-        }}
-      />
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 transition-colors duration-200",
+          scrolled ? "border-b border-line bg-white" : "bg-transparent",
+        )}
+      >
+        <HeaderBar onPhoto={!scrolled} />
+      </header>
     );
   }
-  if (pathname.startsWith("/coachs/")) return <HeaderBar search={{ mode: "profile" }} />;
-  return <HeaderBar />;
+
+  let search: Search | undefined;
+  if (pathname === "/coachs") {
+    const sport = params.get("sport") ?? undefined;
+    search = {
+      mode: "results",
+      sport: sport ? sportLabel(sport) : undefined,
+      place: params.get("lieu") ?? undefined,
+      when: params.get("quand") ?? undefined,
+    };
+  } else if (pathname.startsWith("/coachs/")) {
+    search = { mode: "profile" };
+  }
+  return (
+    <header className="sticky top-0 z-50 border-b border-line bg-white">
+      <HeaderBar search={search} wide={search?.mode === "results"} />
+    </header>
+  );
 }
 
-export function HeaderBar({ search, wide }: { search?: Search; wide?: boolean }) {
+export function HeaderBar({ search, wide, onPhoto }: { search?: Search; wide?: boolean; onPhoto?: boolean }) {
   return (
     <div
       className={cn(
-        "mx-auto flex min-h-[72px] items-center gap-6 px-5 py-3 sm:px-10",
+        "mx-auto flex min-h-[72px] items-center gap-6 px-5 py-3 sm:px-10 lg:gap-10",
         wide ? "max-w-none" : "max-w-[1280px]",
+        onPhoto && "min-h-20",
       )}
     >
-      <Logo />
-      {search ? <HeaderSearch {...search} /> : null}
+      <Logo tone={onPhoto ? "light" : "dark"} />
+      {search ? (
+        <HeaderSearch {...search} />
+      ) : (
+        <nav aria-label="Spécialités" className="hidden items-center gap-[26px] lg:flex">
+          {SHORTCUTS.map((item) => (
+            <Link
+              key={item.slug}
+              href={`/coachs?sport=${item.slug}`}
+              className={cn("text-[15px] underline-offset-4 hover:underline", onPhoto ? "text-white" : "text-ink")}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <span className="flex-1" />
-      <Link href="/devenir-coach" className="hidden text-sm font-medium underline-offset-4 hover:underline md:inline">
-        Vous êtes coach ?
+      <Link
+        href="/devenir-coach"
+        className={cn(
+          "hidden h-11 items-center rounded-[8px] px-4 text-sm font-semibold transition-colors md:inline-flex",
+          onPhoto ? "bg-white/90 text-ink hover:bg-white" : "bg-linen text-ink hover:bg-stone",
+        )}
+      >
+        Je suis coach
       </Link>
-      <Link href="/connexion" className={buttonClass("ink", "sm", "hidden h-11 px-[18px] sm:inline-flex")}>
-        Se connecter
+      <Link href="/connexion" className={buttonClass("ink", "sm", "hidden h-11 px-4 sm:inline-flex")}>
+        <UserRound className="size-4" strokeWidth={1.8} aria-hidden />
+        Mon compte
       </Link>
       <details className="group relative sm:hidden">
         <summary
           aria-label="Menu"
-          className="grid size-10 cursor-pointer list-none place-items-center rounded-[8px] hover:bg-linen [&::-webkit-details-marker]:hidden"
+          className={cn(
+            "grid size-10 cursor-pointer list-none place-items-center rounded-[8px] [&::-webkit-details-marker]:hidden",
+            onPhoto ? "text-white hover:bg-white/10" : "hover:bg-linen",
+          )}
         >
           <Menu className="size-5" strokeWidth={1.5} />
         </summary>
         <nav className="absolute top-12 right-0 w-64 rounded-[12px] border border-line bg-white p-2 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
           {[
-            { href: "/coachs", label: "Trouver un coach" },
-            { href: "/devenir-coach", label: "Vous êtes coach ?" },
-            { href: "/connexion", label: "Se connecter" },
+            ...SHORTCUTS.map((item) => ({ href: `/coachs?sport=${item.slug}`, label: item.label })),
+            { href: "/devenir-coach", label: "Je suis coach" },
+            { href: "/connexion", label: "Mon compte" },
           ].map((item) => (
-            <Link key={item.href} href={item.href} className="block rounded-[8px] px-4 py-3 text-[15px] hover:bg-linen">
+            <Link key={item.href} href={item.href} className="block rounded-[8px] px-4 py-3 text-[15px] text-ink hover:bg-linen">
               {item.label}
             </Link>
           ))}
