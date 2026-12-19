@@ -11,8 +11,9 @@
   --color-paper: #ffffff;
   --color-linen: #f6f4f0;
   --color-stone: #e7e3dc;
-  --color-line: #e7e3dc;
-  --color-line-strong: #d8d3ca;
+  --color-line: #ece8e1;
+  --color-line-strong: #dcd7ce;
+  --color-map: #eae6de;
 
   /*
    * Green is the action colour, and only that: buttons, slots, links that

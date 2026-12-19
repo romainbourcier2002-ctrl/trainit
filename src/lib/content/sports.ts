@@ -1,4 +1,5 @@
 export const SPORTS = [
+  { slug: "renforcement", label: "Renforcement" },
   { slug: "musculation", label: "Musculation" },
   { slug: "remise-en-forme", label: "Remise en forme" },
   { slug: "course-a-pied", label: "Course à pied" },
@@ -8,24 +9,28 @@ export const SPORTS = [
   { slug: "boxe", label: "Boxe" },
   { slug: "natation", label: "Natation" },
   { slug: "tennis", label: "Tennis" },
+  { slug: "petit-groupe", label: "Petit groupe" },
 ] as const;
 
 /**
- * Sports shown as photo tiles on the home page.
- * TODO(photos): provisional pictures supplied by Romain, licence to confirm,
- * to be replaced by the photoshoot with real TrainIT coaches.
+ * Specialities shown as photo tiles on the home page.
+ * TODO(photos): free Unsplash pictures, to be replaced by the photoshoot with
+ * real TrainIT coaches.
  */
 export const FEATURED_SPORTS = [
-  { slug: "musculation", label: "Musculation", photo: "/photos/musculation-barre.jpg", alt: "Une sportive soulève une barre en salle", position: "center 30%" },
-  { slug: "cross-training", label: "Cross-training", photo: "/photos/cross-training.jpg", alt: "Séance de cross-training en salle", position: "center 60%" },
-  { slug: "course-a-pied", label: "Course à pied", photo: "/photos/course-ville.jpg", alt: "Un coureur en pleine foulée en ville", position: "center 55%" },
-  { slug: "remise-en-forme", label: "Remise en forme", photo: "/photos/remise-en-forme.jpg", alt: "Exercice de renforcement au mur", position: "center 45%" },
+  { slug: "renforcement", label: "Renforcement", photo: "/photos/musculation-barre.jpg", position: "center 30%" },
+  { slug: "remise-en-forme", label: "Remise en forme", photo: "/photos/remise-en-forme.jpg", position: "center 45%" },
+  { slug: "course-a-pied", label: "Running", photo: "/photos/running-quais.jpg", position: "center 50%" },
+  { slug: "yoga", label: "Yoga", photo: "/photos/yoga-tapis.jpg", position: "center 50%" },
+  { slug: "boxe", label: "Boxe", photo: "/photos/boxe-gants.jpg", position: "60% center" },
+  { slug: "petit-groupe", label: "Petit groupe", photo: "/photos/petit-groupe.jpg", position: "center 40%" },
 ] as const;
 
 export const AREAS = [
   "Chartrons",
   "Saint-Pierre",
   "Bastide",
+  "Saint-Seurin",
   "Caudéran",
   "Saint-Michel",
   "Bacalan",

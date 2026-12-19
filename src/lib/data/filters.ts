@@ -29,8 +29,9 @@ export function applyFilters(coaches: CoachSummary[], filters: SearchFilters, no
       const haystack = normalize(`${coach.neighborhood ?? ""} ${coach.city}`);
       if (!haystack.includes(place)) return false;
     }
-    if (filters.format === "visio" && !coach.locationTypes.includes("visio")) return false;
-    if (filters.format === "presentiel" && !coach.locationTypes.some((type) => type !== "visio")) {
+    if (filters.format === "presentiel") {
+      if (!coach.locationTypes.some((type) => type !== "visio")) return false;
+    } else if (filters.format && !coach.locationTypes.includes(filters.format)) {
       return false;
     }
     if (filters.budget && (coach.startingPriceCents ?? Infinity) > filters.budget * 100) return false;
@@ -63,7 +64,7 @@ export function parseFilters(params: Record<string, string | string[] | undefine
   return {
     sport: one("sport"),
     place: one("lieu"),
-    format: pick("format", ["presentiel", "visio"] as const),
+    format: pick("format", ["presentiel", "domicile", "salle", "exterieur", "visio"] as const),
     when: pick("quand", ["aujourdhui", "semaine", "weekend"] as const),
     budget: Number.isFinite(budget) && budget > 0 ? budget : undefined,
     sort: pick("tri", ["disponibilite", "note", "prix"] as const),

@@ -113,6 +113,11 @@ export async function searchCoaches(filters: SearchFilters): Promise<CoachSummar
 
 /** A few coaches with free slots soon, for the home page. */
 export async function featuredCoaches(limit = 4): Promise<CoachSummary[]> {
+  if (isDemoMode()) {
+    // Example profiles keep their order, so the home page matches the mockups.
+    await connection();
+    return demoCoaches(new Date()).filter((coach) => coach.slots.length > 0).slice(0, limit);
+  }
   const coaches = await searchCoaches({ sort: "disponibilite" });
   return coaches.filter((coach) => coach.slots.length > 0).slice(0, limit);
 }

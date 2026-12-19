@@ -29,6 +29,8 @@ export type CoachSummary = {
   reviewCount: number;
   startingPriceCents: number | null;
   locationTypes: LocationType[];
+  /** Holds a professional liability insurance (RC Pro) checked by TrainIT. */
+  insured?: boolean;
   /** Free slots in the next 14 days, soonest first. */
   slots: Slot[];
 };
@@ -56,12 +58,23 @@ export type CoachProfile = CoachSummary & {
   diplomas: { title: string; issuer: string | null; year: number | null }[];
   reviews: Review[];
   ratingDetails: RatingDetails | null;
+  /** Extra photos for the profile mosaic, after the main photo. */
+  gallery?: { src: string; position?: string }[];
+  languages?: string[];
+  /** Who the coach usually works with ("Débutants", "Seniors"…). */
+  audiences?: string[];
+  /** Where sessions take place, one line per format. */
+  places?: { type: LocationType; detail: string }[];
+  /** Opening hours shown in the booking column. */
+  openingHours?: { label: string; value: string }[];
+  /** Coach's answers to reviews, by review id. */
+  replies?: Record<string, string>;
 };
 
 export type SearchFilters = {
   sport?: string;
   place?: string;
-  format?: "presentiel" | "visio";
+  format?: LocationType | "presentiel";
   when?: "aujourdhui" | "semaine" | "weekend";
   budget?: number; // max starting price, euros
   sort?: "disponibilite" | "note" | "prix";

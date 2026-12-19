@@ -77,8 +77,10 @@ export function getPlan(id: string): Plan | undefined {
 }
 
 export function formatEuros(cents: number): string {
+  // "45 €" for whole euros, "42,50 €" otherwise.
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 }
