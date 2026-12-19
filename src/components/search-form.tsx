@@ -23,7 +23,7 @@ export function SearchForm({ className }: { className?: string }) {
           name="sport"
           list="sports-suggestions"
           autoComplete="off"
-          placeholder="Renforcement, pilates, nom d'un coach…"
+          placeholder="Spécialité ou nom d'un coach"
           className={input}
         />
         <datalist id="sports-suggestions">
