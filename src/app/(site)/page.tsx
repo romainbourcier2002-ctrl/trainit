@@ -116,10 +116,10 @@ export default function HomePage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="object-cover grayscale"
           style={{ objectPosition: "center 40%" }}
         />
-        <div className="absolute inset-0 bg-[rgb(20_20_20/0.42)]" />
+        <div className="absolute inset-0 bg-[rgb(20_20_20/0.45)]" />
         <div className={`${wrap} relative flex flex-col gap-5 py-[72px]`}>
           <h1 className="max-w-[660px] text-[38px] leading-[1.08] font-medium tracking-[-0.025em] text-white sm:text-[46px]">
             Réservez un coach sportif diplômé à Bordeaux
@@ -129,46 +129,34 @@ export default function HomePage() {
             séance.
           </p>
           <SearchForm className="mt-2 max-w-[920px]" />
-          <p className="text-sm text-[#f1eee8]">
-            Recherches fréquentes :{" "}
-            <Link href="/coachs?sport=renforcement&lieu=Chartrons" className="text-white underline">
-              Renforcement aux Chartrons
-            </Link>{" "}
-            ·{" "}
-            <Link href="/coachs?sport=pilates&lieu=Caud%C3%A9ran" className="text-white underline">
-              Pilates à Caudéran
-            </Link>{" "}
-            ·{" "}
-            <Link href="/coachs?sport=course-a-pied" className="text-white underline">
-              Running sur les quais
-            </Link>
-          </p>
+          <nav aria-label="Spécialités" className="flex flex-wrap items-center gap-2 text-sm text-[#f1eee8]">
+            <span className="mr-1">Spécialités :</span>
+            {FEATURED_SPORTS.map((sport) => (
+              <Link
+                key={sport.slug}
+                href={`/coachs?sport=${sport.slug}`}
+                className="rounded-full border border-white/40 px-3 py-1.5 text-white transition-colors hover:bg-white hover:text-ink"
+              >
+                {sport.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
-      <section className={`${wrap} pt-[72px]`}>
-        <h2 className={`${h2} mb-[22px]`}>Trouvez votre spécialité</h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {FEATURED_SPORTS.map((sport) => (
-            <Link key={sport.slug} href={`/coachs?sport=${sport.slug}`} className="group flex flex-col gap-2.5">
-              <span className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-stone">
-                <Image
-                  src={sport.photo}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1280px) 200px, 33vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  style={{ objectPosition: sport.position }}
-                />
-              </span>
-              <span className="text-base font-semibold">{sport.label}</span>
-            </Link>
+      <section className="border-b border-line">
+        <ul className={`${wrap} flex flex-wrap justify-between gap-x-10 gap-y-4 py-6`}>
+          {TRUST.map((item) => (
+            <li key={item.label} className="flex items-center gap-2.5 text-[15px] font-semibold">
+              {item.icon}
+              {item.label}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section className={`${wrap} pt-[72px]`}>
-        <div className="mb-[22px] flex flex-wrap items-baseline justify-between gap-4">
+      <section className={`${wrap} pt-24`}>
+        <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
           <h2 className={h2}>Disponibles cette semaine près de vous</h2>
           <Link href="/coachs" className="text-[15px] font-medium underline underline-offset-4">
             Voir tous les coachs
@@ -179,9 +167,9 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      <section className="mt-20 bg-linen">
-        <div className={`${wrap} py-[72px]`}>
-          <h2 className={`${h2} mb-8`}>Comment ça marche</h2>
+      <section className="mt-24 bg-linen">
+        <div className={`${wrap} py-20`}>
+          <h2 className={`${h2} mb-10`}>Comment ça marche</h2>
           <ol className="grid gap-10 md:grid-cols-3">
             {STEPS.map((step, index) => (
               <li key={step.title} className="flex flex-col gap-2.5">
@@ -193,18 +181,10 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
-          <ul className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-[#e2ddd4] pt-7">
-            {TRUST.map((item) => (
-              <li key={item.label} className="flex items-center gap-2.5 font-semibold">
-                {item.icon}
-                {item.label}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
-      <section className={`${wrap} pt-20`}>
+      <section className={`${wrap} pt-24`}>
         <div className="flex flex-wrap overflow-hidden rounded-[16px] bg-ink">
           <div className="flex flex-[1_1_420px] flex-col justify-center gap-4 p-8 sm:p-14">
             <p className="text-sm font-semibold text-[#b9e3cc]">TrainIT Pro</p>
@@ -235,20 +215,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`${wrap} grid gap-14 py-20 lg:grid-cols-2`}>
+      <section className={`${wrap} grid gap-16 py-24 lg:grid-cols-2`}>
         <div>
           <h2 className="mb-[18px] text-[22px] font-semibold">Coachs par quartier et par spécialité</h2>
-          <div className="flex flex-wrap gap-2">
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-[15px] text-body">
             {LOCAL_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="rounded-full border border-line-strong px-3.5 py-2 text-sm hover:border-ink"
-              >
-                {link.label}
-              </Link>
+              <li key={link.label}>
+                <Link href={link.href} className="hover:text-ink hover:underline">
+                  {link.label}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
         <div>
           <h2 className="mb-[18px] text-[22px] font-semibold">Questions fréquentes</h2>
