@@ -1,5 +1,4 @@
 import "server-only";
-import { canUsePack, sessionsLeft } from "@/lib/booking/packs";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { BookingRow, LocationType } from "@/lib/supabase/types";
 
@@ -31,13 +30,7 @@ async function enrich(rows: BookingRow[]): Promise<BookingView[]> {
     db.from("coaches").select("id, slug, display_name, cancellation_hours").in("id", coachIds),
     db.from("profiles").select("id, first_name, last_name, phone").in("id", athleteIds),
     db.from("services").select("id, title, duration_minutes, location_type").in("id", serviceIds),
-    db
-      .from("reviews")
-      .select("booking_id")
-      .in(
-        "booking_id",
-        rows.map((row) => row.id),
-      ),
+    db.from("reviews").select("booking_id").in("booking_id", rows.map((row) => row.id)),
   ]);
 
   return rows.map((row) => {
@@ -107,46 +100,4 @@ export async function unvalidatedBookings(): Promise<BookingView[]> {
     .order("ends_at")
     .limit(200);
   return enrich(data ?? []);
-}
-
-export type ActivePack = {
-  purchaseId: string;
-  title: string;
-  serviceId: string;
-  sessionsLeft: number;
-  expiresAt: string;
-};
-
-/** The athlete's paid packs with this coach that still have sessions left. */
-export async function activePacks(athleteId: string, coachId: string): Promise<ActivePack[]> {
-  const db = createAdminClient();
-  const { data: purchases } = await db
-    .from("pack_purchases")
-    .select("*")
-    .eq("athlete_id", athleteId)
-    .eq("coach_id", coachId)
-    .eq("status", "paid")
-    .gt("expires_at", new Date().toISOString())
-    .order("expires_at");
-  if (!purchases?.length) return [];
-  const { data: bookings } = await db
-    .from("bookings")
-    .select("pack_purchase_id, status, price_cents")
-    .in(
-      "pack_purchase_id",
-      purchases.map((purchase) => purchase.id),
-    );
-  return purchases.flatMap((purchase) => {
-    const own = (bookings ?? []).filter((booking) => booking.pack_purchase_id === purchase.id);
-    if (!canUsePack(purchase, own)) return [];
-    return [
-      {
-        purchaseId: purchase.id,
-        title: purchase.title,
-        serviceId: purchase.service_id,
-        sessionsLeft: sessionsLeft(purchase, own),
-        expiresAt: purchase.expires_at!,
-      },
-    ];
-  });
 }

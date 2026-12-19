@@ -39,10 +39,7 @@ export async function reviewDiploma(formData: FormData) {
   if (diploma && parsed.data.decision === "verified") {
     await db
       .from("coaches")
-      .update({
-        verification_status: "verified",
-        verified_at: new Date().toISOString(),
-      })
+      .update({ verification_status: "verified", verified_at: new Date().toISOString() })
       .eq("id", diploma.coach_id)
       .neq("verification_status", "verified");
   }
@@ -83,21 +80,8 @@ export async function decideBooking(formData: FormData) {
       })
       .eq("id", booking.id);
   } else {
-    // A pack session is refunded for its share only, from the pack payment.
-    const { data: purchase } = booking.pack_purchase_id
-      ? await db
-          .from("pack_purchases")
-          .select("stripe_payment_intent_id")
-          .eq("id", booking.pack_purchase_id)
-          .maybeSingle()
-      : { data: null };
-    const paymentIntentId = purchase?.stripe_payment_intent_id ?? booking.stripe_payment_intent_id;
-    if (!paymentIntentId) return;
-    await refundBooking({
-      bookingId: booking.id,
-      paymentIntentId,
-      amountCents: booking.pack_purchase_id ? booking.price_cents : undefined,
-    });
+    if (!booking.stripe_payment_intent_id) return;
+    await refundBooking({ bookingId: booking.id, paymentIntentId: booking.stripe_payment_intent_id });
     await db
       .from("bookings")
       .update({

@@ -13,7 +13,7 @@ import { getCoachProfile, isDemoMode } from "@/lib/data/coaches";
 import { placeLabel } from "@/lib/data/place";
 import type { CoachProfile } from "@/lib/data/types";
 import { LOCATION_LABELS } from "@/lib/data/types";
-import { formatEuros, packDetails } from "@/lib/pricing";
+import { formatEuros } from "@/lib/pricing";
 import { addDays, formatClock, formatLongDate, parisDay, relativeDayLabel } from "@/lib/time/paris";
 
 export const metadata: Metadata = { title: "Coach sportif à Bordeaux" };
@@ -258,43 +258,7 @@ function Services({ coach }: { coach: CoachProfile }) {
           </li>
         ))}
       </ul>
-      {coach.packs.length ? <Packs coach={coach} /> : null}
     </Section>
-  );
-}
-
-/** "Pack 10 séances de 1 h · Valable 4 mois · soit 50 € la séance" */
-function Packs({ coach }: { coach: CoachProfile }) {
-  return (
-    <>
-      <p className={`${groupLabel} mt-7`}>PACKS</p>
-      <ul>
-        {coach.packs.map((pack) => {
-          const service = coach.services.find((item) => item.id === pack.serviceId);
-          return (
-            <li key={pack.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line py-4">
-              <div className="flex flex-[1_1_260px] flex-col">
-                <span className="text-base font-semibold">{pack.title}</span>
-                <span className="text-sm text-muted">{packDetails(pack)}</span>
-              </div>
-              {service ? (
-                <span className="text-sm text-muted">
-                  {pack.sessionCount} × {durationLabel(service.durationMinutes)}
-                </span>
-              ) : null}
-              <span className="min-w-14 text-right text-base font-semibold">{formatEuros(pack.priceCents)}</span>
-              <Link
-                href={`/reserver/${coach.slug}?pack=${pack.id}`}
-                aria-label={`Choisir ${pack.title}, ${formatEuros(pack.priceCents)}`}
-                className={chooseButton}
-              >
-                Choisir
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </>
   );
 }
 

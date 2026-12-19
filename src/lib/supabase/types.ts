@@ -31,7 +31,6 @@ export type BookingStatus =
   | "cancelled"
   | "refunded"
   | "disputed";
-export type PackPurchaseStatus = "pending_payment" | "paid" | "refunded" | "cancelled";
 
 export type ProfileRow = {
   id: string;
@@ -122,7 +121,6 @@ export type BookingRow = {
   stripe_payment_intent_id: string | null;
   stripe_charge_id: string | null;
   stripe_transfer_id: string | null;
-  pack_purchase_id: string | null;
   completed_at: Timestamp | null;
   cancelled_at: Timestamp | null;
   cancelled_by: UserRole | null;
@@ -145,37 +143,6 @@ export type ReviewRow = {
   service_title: string | null;
   is_hidden: boolean;
   created_at: Timestamp;
-};
-
-export type PackRow = {
-  id: string;
-  coach_id: string;
-  service_id: string;
-  title: string;
-  session_count: number;
-  price_cents: number;
-  validity_months: number;
-  is_active: boolean;
-  created_at: Timestamp;
-};
-
-export type PackPurchaseRow = {
-  id: string;
-  athlete_id: string;
-  coach_id: string;
-  pack_id: string;
-  service_id: string;
-  title: string;
-  session_count: number;
-  price_cents: number;
-  validity_months: number;
-  status: PackPurchaseStatus;
-  expires_at: Timestamp | null;
-  stripe_checkout_session_id: string | null;
-  stripe_payment_intent_id: string | null;
-  stripe_charge_id: string | null;
-  created_at: Timestamp;
-  updated_at: Timestamp;
 };
 
 export type CoachReviewStatsRow = {
@@ -216,11 +183,6 @@ export type Database = {
         BookingRow,
         "athlete_id" | "coach_id" | "service_id" | "starts_at" | "ends_at" | "price_cents"
       >;
-      packs: Table<PackRow, "coach_id" | "service_id" | "title" | "session_count" | "price_cents">;
-      pack_purchases: Table<
-        PackPurchaseRow,
-        "athlete_id" | "coach_id" | "pack_id" | "service_id" | "title" | "session_count" | "price_cents" | "validity_months"
-      >;
       booking_pins: Table<BookingPinRow, "booking_id" | "athlete_id" | "pin">;
       stripe_events: Table<StripeEventRow, "id" | "type">;
       reviews: Table<
@@ -251,7 +213,6 @@ export type Database = {
       subscription_status: SubscriptionStatus;
       location_type: LocationType;
       booking_status: BookingStatus;
-      pack_purchase_status: PackPurchaseStatus;
     };
     CompositeTypes: Record<string, never>;
   };

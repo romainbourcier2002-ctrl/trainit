@@ -77,11 +77,7 @@ export async function createBookingCheckout(params: {
   amountCents: number;
   email?: string;
   coachSlug: string;
-  /** Set when the athlete buys a pack: the booking is its first session. */
-  packPurchaseId?: string;
 }) {
-  const metadata: Record<string, string> = { kind: "booking", booking_id: params.bookingId };
-  if (params.packPurchaseId) metadata.pack_purchase_id = params.packPurchaseId;
   return stripe().checkout.sessions.create({
     mode: "payment",
     // Unpaid checkouts expire after 30 minutes and free the slot (webhook).
@@ -94,19 +90,17 @@ export async function createBookingCheckout(params: {
           unit_amount: params.amountCents,
           product_data: {
             name: params.serviceTitle,
-            description: params.packPurchaseId
-              ? `Pack avec ${params.coachName}, première séance comprise`
-              : `Séance avec ${params.coachName}`,
+            description: `Séance avec ${params.coachName}`,
           },
         },
       },
     ],
     customer_email: params.email,
     client_reference_id: params.bookingId,
-    metadata,
+    metadata: { kind: "booking", booking_id: params.bookingId },
     payment_intent_data: {
       transfer_group: `booking_${params.bookingId}`,
-      metadata,
+      metadata: { booking_id: params.bookingId },
     },
     locale: "fr",
     success_url: `${siteUrl()}/reserver/confirmation?reservation=${params.bookingId}`,
@@ -134,21 +128,12 @@ export async function releaseToCoach(params: {
   );
 }
 
-/**
- * Refunds a booking. For a session booked with a pack, pass its share as
- * amountCents: only that part of the pack payment goes back to the athlete.
- */
 export async function refundBooking(params: {
   bookingId: string;
   paymentIntentId: string;
-  amountCents?: number;
 }) {
   return stripe().refunds.create(
-    {
-      payment_intent: params.paymentIntentId,
-      ...(params.amountCents ? { amount: params.amountCents } : {}),
-      metadata: { booking_id: params.bookingId },
-    },
+    { payment_intent: params.paymentIntentId, metadata: { booking_id: params.bookingId } },
     { idempotencyKey: `refund_${params.bookingId}` },
   );
 }

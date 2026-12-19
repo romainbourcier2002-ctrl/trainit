@@ -1,4 +1,3 @@
-import type { Pack } from "@/lib/data/types";
 import type { SubscriptionPlan } from "@/lib/supabase/types";
 
 export type PlanFeature = { label: string; soon?: boolean };
@@ -84,10 +83,4 @@ export function formatEuros(cents: number): string {
     currency: "EUR",
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
-}
-
-/** "Valable 4 mois · soit 50 € la séance" */
-export function packDetails(pack: Pack) {
-  const unit = Math.round(pack.priceCents / pack.sessionCount);
-  return `Valable ${pack.validityMonths} mois · soit ${formatEuros(unit)} la séance`;
 }

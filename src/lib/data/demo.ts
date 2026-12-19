@@ -1,5 +1,5 @@
 import { addDays, parisDay, parisTime } from "@/lib/time/paris";
-import type { CoachProfile, Pack, Service, Slot } from "./types";
+import type { CoachProfile, Service, Slot } from "./types";
 
 /**
  * Example coaches shown ONLY while Supabase is not configured (local preview,
@@ -7,8 +7,7 @@ import type { CoachProfile, Pack, Service, Slot } from "./types";
  * They disappear as soon as the real database is connected.
  */
 
-type DemoSeed = Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes" | "packs"> & {
-  packs?: Pack[];
+type DemoSeed = Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes"> & {
   hours: number[];
   dayOff: number; // 0 = Monday … 6 = Sunday
 };
@@ -53,14 +52,11 @@ const SEEDS: DemoSeed[] = [
     diplomas: [BPJEPS, { title: "Certification Pilates matwork", issuer: "Polestar Pilates", year: 2021 }],
     reviews: [
       { id: "r1", authorName: "Camille", rating: 5, serviceTitle: "Séance de renforcement", comment: "Julie a adapté chaque exercice à mon dos. En trois mois, je n'ai plus de douleurs et j'ai repris la course.", createdAt: "2026-11-18" },
-      { id: "r2", authorName: "Hugo", rating: 5, serviceTitle: "Pack 10 séances de 1 h", comment: "Ponctuelle, motivante et très claire dans ses explications. Le pack vaut vraiment le coup.", createdAt: "2026-10-27" },
+      { id: "r2", authorName: "Hugo", rating: 5, serviceTitle: "Séance de renforcement", comment: "Ponctuelle, motivante et très claire dans ses explications.", createdAt: "2026-10-27" },
       { id: "r3", authorName: "Sophie", rating: 4.5, serviceTitle: "Séance en visio", comment: "Programme clair, je progresse chaque semaine.", createdAt: "2026-10-04" },
       { id: "r4", authorName: "Marc", rating: 5, serviceTitle: "Séance découverte", comment: "Un vrai bilan au départ, avec des objectifs simples à suivre.", createdAt: "2026-09-21" },
       { id: "r5", authorName: "Élodie", rating: 5, serviceTitle: "Séance de renforcement", comment: "Je reprenais après ma grossesse, Julie a été très à l'écoute.", createdAt: "2026-09-02" },
       { id: "r6", authorName: "Paul", rating: 4.5, serviceTitle: "Séance de renforcement", comment: "Séances variées, jamais deux fois la même.", createdAt: "2026-08-14" },
-    ],
-    packs: [
-      { id: "demo-julie-pack-10", serviceId: "demo-julie-2", title: "Pack 10 séances de 1 h", sessionCount: 10, priceCents: 50000, validityMonths: 4 },
     ],
     replies: { r1: "Merci Camille, ravie de vous voir progresser à chaque séance." },
     ratingDetails: { pedagogy: 4.9, punctuality: 5, listening: 4.8, results: 4.7 },
@@ -234,9 +230,6 @@ const SEEDS: DemoSeed[] = [
       service("demo-sarah-1", "Séance à domicile", "remise-en-forme", 60, 55, "domicile", "Bilan postural et renforcement doux"),
       service("demo-sarah-2", "Séance en visio", "remise-en-forme", 60, 55, "visio", "Avec ou sans matériel"),
     ],
-    packs: [
-      { id: "demo-sarah-pack-5", serviceId: "demo-sarah-1", title: "Pack 5 séances à domicile", sessionCount: 5, priceCents: 25000, validityMonths: 3 },
-    ],
     diplomas: [{ title: "BPJEPS Activités physiques pour tous", issuer: "Ministère des Sports", year: 2019 }],
     reviews: [
       { id: "r1", authorName: "Inès", rating: 5, comment: "Une reprise tout en douceur, exactement ce qu'il me fallait.", createdAt: "2026-11-25" },
@@ -408,12 +401,11 @@ function demoSlots(seed: DemoSeed, index: number, now: Date): Slot[] {
 
 export function demoCoaches(now: Date): CoachProfile[] {
   return SEEDS.map((seed, index) => {
-    const profile: Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes" | "packs"> & Partial<DemoSeed> = { ...seed };
+    const profile: Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes"> & Partial<DemoSeed> = { ...seed };
     delete profile.hours;
     delete profile.dayOff;
     return {
       ...profile,
-      packs: seed.packs ?? [],
       openingHours: openingHours(seed),
       slots: demoSlots(seed, index, now),
       startingPriceCents: Math.min(...seed.services.map((item) => item.priceCents)),

@@ -1,4 +1,3 @@
-import { packExpiry } from "@/lib/booking/packs";
 import { releasePendingBooking } from "@/lib/booking/release";
 import type Stripe from "stripe";
 import { requireServerEnv } from "@/lib/env";
@@ -26,7 +25,9 @@ export async function POST(request: Request) {
   const db = createAdminClient();
 
   // Idempotency: Stripe may deliver the same event more than once.
-  const { error: dupError } = await db.from("stripe_events").insert({ id: event.id, type: event.type });
+  const { error: dupError } = await db
+    .from("stripe_events")
+    .insert({ id: event.id, type: event.type });
   if (dupError) {
     if (dupError.code === "23505") return Response.json({ received: true });
     return new Response("Database error", { status: 500 });
@@ -45,6 +46,8 @@ export async function POST(request: Request) {
 }
 
 type Db = ReturnType<typeof createAdminClient>;
+
+
 
 async function handleEvent(db: Db, event: Stripe.Event) {
   switch (event.type) {
@@ -85,7 +88,9 @@ async function handleEvent(db: Db, event: Stripe.Event) {
         .update({
           stripe_subscription_id: subscription.id,
           subscription_status: toSubscriptionStatus(subscription.status),
-          ...(plan === "starter" || plan === "essentiel" || plan === "premium" ? { subscription_plan: plan } : {}),
+          ...(plan === "starter" || plan === "essentiel" || plan === "premium"
+            ? { subscription_plan: plan }
+            : {}),
         })
         .eq("id", coachId);
       break;
@@ -105,15 +110,12 @@ async function handleEvent(db: Db, event: Stripe.Event) {
     case "charge.refunded": {
       const charge = event.data.object;
       const paymentIntentId = asId(charge.payment_intent);
-      // Only a full refund ends the booking. Partial refunds are pack
-      // sessions, already marked refunded by the server code that made them.
       if (paymentIntentId && charge.refunded) {
         await db
           .from("bookings")
           .update({ status: "refunded" })
           .eq("stripe_payment_intent_id", paymentIntentId)
           .in("status", ["confirmed", "disputed"]);
-        await db.from("pack_purchases").update({ status: "refunded" }).eq("stripe_payment_intent_id", paymentIntentId);
       }
       break;
     }
@@ -129,27 +131,6 @@ async function confirmBooking(db: Db, session: Stripe.Checkout.Session) {
   if (!bookingId || !paymentIntentId || session.payment_status !== "paid") return;
 
   const paymentIntent = await stripe().paymentIntents.retrieve(paymentIntentId);
-  const chargeId = asId(paymentIntent.latest_charge);
-
-  const purchaseId = session.metadata?.pack_purchase_id;
-  if (purchaseId) {
-    const { data: purchase } = await db
-      .from("pack_purchases")
-      .select("validity_months")
-      .eq("id", purchaseId)
-      .maybeSingle();
-    await db
-      .from("pack_purchases")
-      .update({
-        status: "paid",
-        expires_at: packExpiry(new Date(), purchase?.validity_months ?? 6).toISOString(),
-        stripe_checkout_session_id: session.id,
-        stripe_payment_intent_id: paymentIntentId,
-        stripe_charge_id: chargeId,
-      })
-      .eq("id", purchaseId)
-      .eq("status", "pending_payment");
-  }
 
   await db
     .from("bookings")
@@ -157,7 +138,7 @@ async function confirmBooking(db: Db, session: Stripe.Checkout.Session) {
       status: "confirmed",
       stripe_checkout_session_id: session.id,
       stripe_payment_intent_id: paymentIntentId,
-      stripe_charge_id: chargeId,
+      stripe_charge_id: asId(paymentIntent.latest_charge),
     })
     .eq("id", bookingId)
     .eq("status", "pending_payment");
@@ -168,8 +149,16 @@ function asId(value: string | { id: string } | null | undefined): string | null 
   return typeof value === "string" ? value : value.id;
 }
 
-const KNOWN_STATUSES: SubscriptionStatus[] = ["trialing", "active", "past_due", "canceled", "unpaid"];
+const KNOWN_STATUSES: SubscriptionStatus[] = [
+  "trialing",
+  "active",
+  "past_due",
+  "canceled",
+  "unpaid",
+];
 
 function toSubscriptionStatus(status: string): SubscriptionStatus {
-  return (KNOWN_STATUSES as string[]).includes(status) ? (status as SubscriptionStatus) : "none";
+  return (KNOWN_STATUSES as string[]).includes(status)
+    ? (status as SubscriptionStatus)
+    : "none";
 }
