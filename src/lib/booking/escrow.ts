@@ -9,7 +9,9 @@ import type { BookingRow, BookingStatus } from "@/lib/supabase/types";
  */
 const TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   pending_payment: ["confirmed", "cancelled"],
-  confirmed: ["completed", "refunded", "disputed"],
+  // "cancelled" from confirmed: a pack session cancelled in time goes back
+  // on the pack instead of being refunded.
+  confirmed: ["completed", "refunded", "disputed", "cancelled"],
   completed: ["disputed"],
   cancelled: [],
   refunded: [],

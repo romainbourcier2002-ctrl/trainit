@@ -8,11 +8,15 @@ import { createBooking } from "@/lib/actions/booking";
 
 export function PayForm({
   serviceId,
+  packId,
+  packPurchaseId,
   slotId,
   label,
   disabledReason,
 }: {
   serviceId?: string;
+  packId?: string;
+  packPurchaseId?: string;
   slotId?: string;
   label: string;
   disabledReason?: string;
@@ -22,12 +26,18 @@ export function PayForm({
 
   return (
     <form action={action} className="space-y-4">
-      <input type="hidden" name="service_id" value={serviceId ?? ""} />
+      {packPurchaseId ? (
+        <input type="hidden" name="pack_purchase_id" value={packPurchaseId} />
+      ) : packId ? (
+        <input type="hidden" name="pack_id" value={packId} />
+      ) : (
+        <input type="hidden" name="service_id" value={serviceId ?? ""} />
+      )}
       <input type="hidden" name="slot_id" value={slotId ?? ""} />
       <FormStatus state={state} />
       <Button type="submit" size="lg" className="w-full" disabled={disabled}>
         <Lock className="size-4" strokeWidth={2} aria-hidden />
-        {pending ? "Redirection vers le paiement…" : label}
+        {pending ? (packPurchaseId ? "Réservation…" : "Redirection vers le paiement…") : label}
       </Button>
       {disabledReason ? <p className="text-center text-sm text-muted">{disabledReason}</p> : null}
     </form>

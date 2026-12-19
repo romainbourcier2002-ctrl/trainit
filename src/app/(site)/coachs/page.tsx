@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CoachCard } from "@/components/coach-card";
 import { DemoNotice } from "@/components/demo-notice";
+import { ResultsHighlight } from "@/components/results-highlight";
 import { ResultsMap } from "@/components/results-map";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -66,7 +67,7 @@ async function Results({ searchParams }: { searchParams: Params }) {
   const title = sport ? `Coachs de ${sport.toLowerCase()} à ${place}` : `Coachs sportifs à ${place}`;
 
   return (
-    <div className="flex flex-wrap items-stretch">
+    <ResultsHighlight first={coaches[0]?.id}>
       <div className="max-w-[860px] min-w-0 flex-[999_1_620px] px-5 pt-6 pb-12 sm:px-10">
         <nav aria-label="Fil d'Ariane" className="text-[13px] text-muted">
           <Link href="/" className="underline">
@@ -136,7 +137,7 @@ async function Results({ searchParams }: { searchParams: Params }) {
       >
         <ResultsMap coaches={coaches} />
       </aside>
-    </div>
+    </ResultsHighlight>
   );
 }
 

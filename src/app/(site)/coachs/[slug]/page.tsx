@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { bookingHref } from "@/components/coach-card";
 import { DemoNotice } from "@/components/demo-notice";
+import { PhotoGallery } from "@/components/photo-gallery";
 import { ShareButton } from "@/components/share-button";
 import { cn } from "@/lib/cn";
 import { sportLabel } from "@/lib/content/sports";
@@ -12,7 +13,7 @@ import { getCoachProfile, isDemoMode } from "@/lib/data/coaches";
 import { placeLabel } from "@/lib/data/place";
 import type { CoachProfile } from "@/lib/data/types";
 import { LOCATION_LABELS } from "@/lib/data/types";
-import { formatEuros } from "@/lib/pricing";
+import { formatEuros, packDetails } from "@/lib/pricing";
 import { addDays, formatClock, formatLongDate, parisDay, relativeDayLabel } from "@/lib/time/paris";
 
 export const metadata: Metadata = { title: "Coach sportif à Bordeaux" };
@@ -99,7 +100,15 @@ function Mosaic({ coach }: { coach: CoachProfile }) {
   if (extra.length < 4) {
     return (
       <div className="relative h-[320px] overflow-hidden rounded-[14px] bg-stone sm:w-[420px]">
-        <Image src={coach.photoUrl} alt={`${coach.name}`} fill priority sizes="420px" className="object-cover" style={{ objectPosition: coach.photoPosition }} />
+        <Image
+          src={coach.photoUrl}
+          alt={`${coach.name}`}
+          fill
+          priority
+          sizes="420px"
+          className="object-cover"
+          style={{ objectPosition: coach.photoPosition }}
+        />
       </div>
     );
   }
@@ -116,13 +125,33 @@ function Mosaic({ coach }: { coach: CoachProfile }) {
           style={{ objectPosition: coach.photoPosition }}
         />
       </div>
-      {extra.map((photo) => (
+      {extra.map((photo, index) => (
         <div key={photo.src} className="relative bg-stone">
-          <Image src={photo.src} alt="" fill sizes="(min-width: 1280px) 300px, 25vw" className="object-cover" style={{ objectPosition: photo.position }} />
+          <Image
+            src={photo.src}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 300px, 25vw"
+            className="object-cover"
+            style={{ objectPosition: photo.position }}
+          />
+          {index === extra.length - 1 ? (
+            <PhotoGallery name={coach.name} photos={allPhotos(coach)} className="absolute right-3.5 bottom-3.5" />
+          ) : null}
         </div>
       ))}
     </div>
   );
+}
+
+function allPhotos(coach: CoachProfile) {
+  return [
+    { src: coach.photoUrl!, position: coach.photoPosition, alt: coach.name },
+    ...(coach.gallery ?? []).map((photo, index) => ({
+      ...photo,
+      alt: `${coach.name}, photo ${index + 2}`,
+    })),
+  ];
 }
 
 function Identity({ coach }: { coach: CoachProfile }) {
@@ -155,11 +184,22 @@ function Identity({ coach }: { coach: CoachProfile }) {
         </p>
         <ul className="mt-1.5 flex flex-wrap gap-2">
           <li className={badge}>
-            <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#141414" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              aria-hidden
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#141414"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
               <path d="M9 12l2 2 4-4" />
             </svg>
-            Diplôme vérifié{coach.diplomas[0] ? ` · ${coach.diplomas[0].title}` : ""}
+            Diplôme vérifié
+            {coach.diplomas[0] ? ` · ${coach.diplomas[0].title}` : ""}
           </li>
           {coach.insured ? <li className={badge}>Assurance RC Pro</li> : null}
           {coach.languages?.length ? <li className={badge}>{coach.languages.join(", ")}</li> : null}
@@ -190,33 +230,71 @@ function durationLabel(minutes: number) {
   return `${minutes} min`;
 }
 
+const groupLabel = "text-xs font-bold tracking-[0.06em] text-muted";
+const chooseButton =
+  "rounded-[8px] bg-action px-5 py-[11px] text-sm font-semibold text-white transition-colors hover:bg-action-hover";
+
 /** The list of sessions is the heart of the profile: one green "Choisir" each. */
 function Services({ coach }: { coach: CoachProfile }) {
   return (
     <Section title="Réserver en ligne">
-      <p className="text-xs font-bold tracking-[0.06em] text-muted">SÉANCES</p>
+      <p className={groupLabel}>SÉANCES INDIVIDUELLES</p>
       <ul>
         {coach.services.map((service) => (
           <li key={service.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line py-4">
             <div className="flex flex-[1_1_260px] flex-col">
               <span className="text-base font-semibold">{service.title}</span>
-              <span className="text-sm text-muted">
-                {service.description ?? LOCATION_LABELS[service.locationType]}
-              </span>
+              <span className="text-sm text-muted">{service.description ?? LOCATION_LABELS[service.locationType]}</span>
             </div>
             <span className="text-sm text-muted">{durationLabel(service.durationMinutes)}</span>
             <span className="min-w-14 text-right text-base font-semibold">{formatEuros(service.priceCents)}</span>
             <Link
               href={`/reserver/${coach.slug}?prestation=${service.id}`}
               aria-label={`Choisir ${service.title}, ${formatEuros(service.priceCents)}`}
-              className="rounded-[8px] bg-action px-5 py-[11px] text-sm font-semibold text-white transition-colors hover:bg-action-hover"
+              className={chooseButton}
             >
               Choisir
             </Link>
           </li>
         ))}
       </ul>
+      {coach.packs.length ? <Packs coach={coach} /> : null}
     </Section>
+  );
+}
+
+/** "Pack 10 séances de 1 h · Valable 4 mois · soit 50 € la séance" */
+function Packs({ coach }: { coach: CoachProfile }) {
+  return (
+    <>
+      <p className={`${groupLabel} mt-7`}>PACKS</p>
+      <ul>
+        {coach.packs.map((pack) => {
+          const service = coach.services.find((item) => item.id === pack.serviceId);
+          return (
+            <li key={pack.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line py-4">
+              <div className="flex flex-[1_1_260px] flex-col">
+                <span className="text-base font-semibold">{pack.title}</span>
+                <span className="text-sm text-muted">{packDetails(pack)}</span>
+              </div>
+              {service ? (
+                <span className="text-sm text-muted">
+                  {pack.sessionCount} × {durationLabel(service.durationMinutes)}
+                </span>
+              ) : null}
+              <span className="min-w-14 text-right text-base font-semibold">{formatEuros(pack.priceCents)}</span>
+              <Link
+                href={`/reserver/${coach.slug}?pack=${pack.id}`}
+                aria-label={`Choisir ${pack.title}, ${formatEuros(pack.priceCents)}`}
+                className={chooseButton}
+              >
+                Choisir
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
@@ -300,7 +378,10 @@ function Reviews({ coach }: { coach: CoachProfile }) {
                 <div key={key} className="contents">
                   <dt className="text-sm">{label}</dt>
                   <dd className="relative h-1.5 overflow-hidden rounded-[3px] bg-line">
-                    <span className="absolute inset-y-0 left-0 rounded-[3px] bg-ink" style={{ width: `${(value / 5) * 100}%` }} />
+                    <span
+                      className="absolute inset-y-0 left-0 rounded-[3px] bg-ink"
+                      style={{ width: `${(value / 5) * 100}%` }}
+                    />
                   </dd>
                   <dd className="text-sm font-semibold">{decimal(value)}</dd>
                 </div>
@@ -309,30 +390,52 @@ function Reviews({ coach }: { coach: CoachProfile }) {
           </dl>
         ) : null}
       </div>
-      <ul>
-        {coach.reviews.map((review) => (
-          <li key={review.id} className="border-b border-line py-[18px]">
-            <div className="flex flex-wrap justify-between gap-3">
-              <span className="text-[15px] font-bold">{review.authorName}</span>
-              <span className="text-[13px] text-muted">
-                ★ {decimal(review.rating).replace(",0", "")} ·{" "}
-                {new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(review.createdAt))}
-              </span>
-            </div>
-            {review.comment ? <p className="mt-1.5 text-body">{review.comment}</p> : null}
-            {coach.replies?.[review.id] ? (
-              <div className="mt-2 rounded-[8px] bg-linen px-3.5 py-3 text-sm">
-                <b>Réponse de {firstName(coach.name)}</b>
-                <p className="text-body">{coach.replies[review.id]}</p>
-              </div>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <ReviewList coach={coach} reviews={coach.reviews.slice(0, SHOWN_REVIEWS)} />
+      {coach.reviews.length > SHOWN_REVIEWS ? (
+        <details className="group">
+          <summary className="mt-4 inline-block cursor-pointer list-none text-[15px] font-semibold underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
+            Afficher plus d&apos;avis
+          </summary>
+          <ReviewList coach={coach} reviews={coach.reviews.slice(SHOWN_REVIEWS)} />
+        </details>
+      ) : null}
       <p className="mt-4 text-sm text-muted">
         Seuls les sportifs dont la séance a été validée par code peuvent laisser un avis.
       </p>
     </Section>
+  );
+}
+
+const SHOWN_REVIEWS = 3;
+
+function ReviewList({ coach, reviews }: { coach: CoachProfile; reviews: CoachProfile["reviews"] }) {
+  return (
+    <ul>
+      {reviews.map((review) => (
+        <li key={review.id} className="border-b border-line py-[18px]">
+          <div className="flex flex-wrap justify-between gap-3">
+            <span className="text-[15px]">
+              <b>{review.authorName}</b>
+              {review.serviceTitle ? <span className="text-muted"> · {review.serviceTitle}</span> : null}
+            </span>
+            <span className="text-[13px] text-muted">
+              ★ {decimal(review.rating).replace(",0", "")} ·{" "}
+              {new Intl.DateTimeFormat("fr-FR", {
+                month: "long",
+                year: "numeric",
+              }).format(new Date(review.createdAt))}
+            </span>
+          </div>
+          {review.comment ? <p className="mt-1.5 text-body">{review.comment}</p> : null}
+          {coach.replies?.[review.id] ? (
+            <div className="mt-2 rounded-[8px] bg-linen px-3.5 py-3 text-sm">
+              <b>Réponse de {firstName(coach.name)}</b>
+              <p className="text-body">{coach.replies[review.id]}</p>
+            </div>
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -220,7 +220,10 @@ function BandRow({
 export function CoachCard({ coach, today }: { coach: CoachSummary; today: string }) {
   const place = [coach.neighborhood ?? coach.city, formatsPhrase(coach.locationTypes)].filter(Boolean).join(" · ");
   return (
-    <article className="flex flex-wrap gap-5 rounded-[12px] border border-line bg-white p-4 transition-colors hover:border-ink">
+    <article
+      data-coach={coach.id}
+      className="flex flex-wrap gap-5 rounded-[12px] border border-line bg-white p-4 transition-colors data-active:border-ink"
+    >
       <Link href={`/coachs/${coach.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
         <CoachPhoto coach={coach} className="size-[168px]" sizes="168px" />
       </Link>
@@ -245,7 +248,7 @@ export function CoachCard({ coach, today }: { coach: CoachSummary; today: string
       </div>
       <div className="flex max-w-[280px] flex-[1_1_250px] flex-col gap-2.5">
         <SlotGrid coach={coach} today={today} />
-        <Link href={`/coachs/${coach.slug}`} className="self-end text-sm font-medium underline-offset-4 hover:underline">
+        <Link href={`/coachs/${coach.slug}`} className="self-end text-sm font-medium underline underline-offset-4 hover:decoration-2">
           Voir le profil
         </Link>
       </div>

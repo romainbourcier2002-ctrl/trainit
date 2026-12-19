@@ -41,6 +41,18 @@ export type Review = {
   rating: number;
   comment: string | null;
   createdAt: string;
+  /** The session the athlete booked, shown beside their name. */
+  serviceTitle?: string | null;
+};
+
+/** Several sessions of one service, paid at once at a lower unit price. */
+export type Pack = {
+  id: string;
+  serviceId: string;
+  title: string;
+  sessionCount: number;
+  priceCents: number;
+  validityMonths: number;
 };
 
 export type RatingDetails = {
@@ -55,6 +67,7 @@ export type CoachProfile = CoachSummary & {
   yearsExperience: number | null;
   cancellationHours: number;
   services: Service[];
+  packs: Pack[];
   diplomas: { title: string; issuer: string | null; year: number | null }[];
   reviews: Review[];
   ratingDetails: RatingDetails | null;

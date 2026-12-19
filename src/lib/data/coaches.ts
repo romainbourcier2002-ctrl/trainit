@@ -138,9 +138,10 @@ export async function getCoachProfile(slug: string): Promise<CoachProfile | null
     .maybeSingle();
   if (!coach) return null;
 
-  const [[summary], services, diplomas, reviews, stats] = await Promise.all([
+  const [[summary], services, packs, diplomas, reviews, stats] = await Promise.all([
     loadSummaries([coach], now),
     db.from("services").select("*").eq("coach_id", coach.id).eq("is_active", true).order("price_cents"),
+    db.from("packs").select("*").eq("coach_id", coach.id).eq("is_active", true).order("price_cents"),
     db.rpc("public_diplomas", { p_coach_id: coach.id }),
     db
       .from("reviews")
@@ -165,6 +166,14 @@ export async function getCoachProfile(slug: string): Promise<CoachProfile | null
       priceCents: service.price_cents,
       locationType: service.location_type,
     })),
+    packs: (packs.data ?? []).map((pack) => ({
+      id: pack.id,
+      serviceId: pack.service_id,
+      title: pack.title,
+      sessionCount: pack.session_count,
+      priceCents: pack.price_cents,
+      validityMonths: pack.validity_months,
+    })),
     diplomas: diplomas.data ?? [],
     reviews: (reviews.data ?? []).map((review) => ({
       id: review.id,
@@ -173,6 +182,7 @@ export async function getCoachProfile(slug: string): Promise<CoachProfile | null
         (review.rating_pedagogy + review.rating_punctuality + review.rating_listening + review.rating_results) / 4,
       comment: review.comment,
       createdAt: review.created_at,
+      serviceTitle: review.service_title,
     })),
     ratingDetails: stats.data
       ? {

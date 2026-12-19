@@ -1,5 +1,5 @@
 import { addDays, parisDay, parisTime } from "@/lib/time/paris";
-import type { CoachProfile, Service, Slot } from "./types";
+import type { CoachProfile, Pack, Service, Slot } from "./types";
 
 /**
  * Example coaches shown ONLY while Supabase is not configured (local preview,
@@ -7,7 +7,8 @@ import type { CoachProfile, Service, Slot } from "./types";
  * They disappear as soon as the real database is connected.
  */
 
-type DemoSeed = Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes"> & {
+type DemoSeed = Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes" | "packs"> & {
+  packs?: Pack[];
   hours: number[];
   dayOff: number; // 0 = Monday … 6 = Sunday
 };
@@ -51,9 +52,15 @@ const SEEDS: DemoSeed[] = [
     ],
     diplomas: [BPJEPS, { title: "Certification Pilates matwork", issuer: "Polestar Pilates", year: 2021 }],
     reviews: [
-      { id: "r1", authorName: "Camille", rating: 5, comment: "Julie a adapté chaque exercice à mon dos. En trois mois, je n'ai plus de douleurs et j'ai repris la course.", createdAt: "2026-11-18" },
-      { id: "r2", authorName: "Hugo", rating: 5, comment: "Ponctuelle, motivante et très claire dans ses explications.", createdAt: "2026-10-27" },
-      { id: "r3", authorName: "Sophie", rating: 4.5, comment: "Programme clair, je progresse chaque semaine.", createdAt: "2026-10-04" },
+      { id: "r1", authorName: "Camille", rating: 5, serviceTitle: "Séance de renforcement", comment: "Julie a adapté chaque exercice à mon dos. En trois mois, je n'ai plus de douleurs et j'ai repris la course.", createdAt: "2026-11-18" },
+      { id: "r2", authorName: "Hugo", rating: 5, serviceTitle: "Pack 10 séances de 1 h", comment: "Ponctuelle, motivante et très claire dans ses explications. Le pack vaut vraiment le coup.", createdAt: "2026-10-27" },
+      { id: "r3", authorName: "Sophie", rating: 4.5, serviceTitle: "Séance en visio", comment: "Programme clair, je progresse chaque semaine.", createdAt: "2026-10-04" },
+      { id: "r4", authorName: "Marc", rating: 5, serviceTitle: "Séance découverte", comment: "Un vrai bilan au départ, avec des objectifs simples à suivre.", createdAt: "2026-09-21" },
+      { id: "r5", authorName: "Élodie", rating: 5, serviceTitle: "Séance de renforcement", comment: "Je reprenais après ma grossesse, Julie a été très à l'écoute.", createdAt: "2026-09-02" },
+      { id: "r6", authorName: "Paul", rating: 4.5, serviceTitle: "Séance de renforcement", comment: "Séances variées, jamais deux fois la même.", createdAt: "2026-08-14" },
+    ],
+    packs: [
+      { id: "demo-julie-pack-10", serviceId: "demo-julie-2", title: "Pack 10 séances de 1 h", sessionCount: 10, priceCents: 50000, validityMonths: 4 },
     ],
     replies: { r1: "Merci Camille, ravie de vous voir progresser à chaque séance." },
     ratingDetails: { pedagogy: 4.9, punctuality: 5, listening: 4.8, results: 4.7 },
@@ -62,6 +69,9 @@ const SEEDS: DemoSeed[] = [
       { src: "/photos/musculation-barre.jpg", position: "center 30%" },
       { src: "/photos/remise-en-forme.jpg", position: "center 45%" },
       { src: "/photos/coach-lea-salle.jpg", position: "center 30%" },
+      { src: "/photos/cross-training.jpg", position: "center 55%" },
+      { src: "/photos/cours-collectif.jpg", position: "center 40%" },
+      { src: "/photos/coach-programme.jpg", position: "center 40%" },
     ],
     languages: ["Français", "anglais"],
     audiences: ["Débutants", "Seniors", "Post-partum", "Perte de poids"],
@@ -98,8 +108,8 @@ const SEEDS: DemoSeed[] = [
     ],
     diplomas: [{ title: "BPJEPS Boxe", issuer: "Ministère des Sports", year: 2019 }, STAPS],
     reviews: [
-      { id: "r1", authorName: "Nicolas", rating: 5, comment: "Exigeant et bienveillant, j'ai perdu 6 kg en deux mois.", createdAt: "2026-12-05" },
-      { id: "r2", authorName: "Laura", rating: 4.5, comment: "Super pour se défouler après le travail.", createdAt: "2026-11-22" },
+      { id: "r1", authorName: "Nicolas", rating: 5, serviceTitle: "Séance de boxe", comment: "Exigeant et bienveillant, j'ai perdu 6 kg en deux mois.", createdAt: "2026-12-05" },
+      { id: "r2", authorName: "Laura", rating: 4.5, serviceTitle: "Boxe et renforcement en salle", comment: "Super pour se défouler après le travail.", createdAt: "2026-11-22" },
     ],
     ratingDetails: { pedagogy: 4.8, punctuality: 4.7, listening: 4.8, results: 4.9 },
     gallery: [
@@ -223,6 +233,9 @@ const SEEDS: DemoSeed[] = [
     services: [
       service("demo-sarah-1", "Séance à domicile", "remise-en-forme", 60, 55, "domicile", "Bilan postural et renforcement doux"),
       service("demo-sarah-2", "Séance en visio", "remise-en-forme", 60, 55, "visio", "Avec ou sans matériel"),
+    ],
+    packs: [
+      { id: "demo-sarah-pack-5", serviceId: "demo-sarah-1", title: "Pack 5 séances à domicile", sessionCount: 5, priceCents: 25000, validityMonths: 3 },
     ],
     diplomas: [{ title: "BPJEPS Activités physiques pour tous", issuer: "Ministère des Sports", year: 2019 }],
     reviews: [
@@ -395,11 +408,12 @@ function demoSlots(seed: DemoSeed, index: number, now: Date): Slot[] {
 
 export function demoCoaches(now: Date): CoachProfile[] {
   return SEEDS.map((seed, index) => {
-    const profile: Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes"> & Partial<DemoSeed> = { ...seed };
+    const profile: Omit<CoachProfile, "slots" | "startingPriceCents" | "locationTypes" | "packs"> & Partial<DemoSeed> = { ...seed };
     delete profile.hours;
     delete profile.dayOff;
     return {
       ...profile,
+      packs: seed.packs ?? [],
       openingHours: openingHours(seed),
       slots: demoSlots(seed, index, now),
       startingPriceCents: Math.min(...seed.services.map((item) => item.priceCents)),

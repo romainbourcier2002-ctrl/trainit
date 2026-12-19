@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cn } from "@/lib/cn";
 import type { CoachSummary } from "@/lib/data/types";
 import { formatEuros } from "@/lib/pricing";
 
@@ -68,18 +67,14 @@ export function ResultsMap({ coaches }: { coaches: CoachSummary[] }) {
       <p className="absolute top-5 left-1/2 -translate-x-1/2 rounded-full border border-line-strong bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-[0_2px_8px_rgb(0_0_0/0.1)]">
         {pins.length} coach{pins.length > 1 ? "s" : ""} sur la carte
       </p>
-      {pins.map(({ coach, left, top }, index) => (
+      {pins.map(({ coach, left, top }) => (
         <Link
           key={coach.id}
           href={`/coachs/${coach.slug}`}
           aria-label={`${coach.name}, dès ${formatEuros(coach.startingPriceCents!)}`}
           title={coach.name}
-          className={cn(
-            "absolute -translate-x-1/2 rounded-full border px-[11px] py-[5px] text-[13px] font-semibold shadow-[0_2px_6px_rgb(0_0_0/0.12)] transition-colors",
-            index === 0
-              ? "border-ink bg-ink text-white"
-              : "border-[#cfc9bf] bg-white text-ink hover:border-ink hover:bg-ink hover:text-white",
-          )}
+          data-pin={coach.id}
+          className="absolute -translate-x-1/2 rounded-full border border-[#cfc9bf] bg-white px-[11px] py-[5px] text-[13px] font-semibold text-ink shadow-[0_2px_6px_rgb(0_0_0/0.12)] transition-colors data-active:z-10 data-active:border-ink data-active:bg-ink data-active:text-white"
           style={{ left: `${Math.min(left, 92)}%`, top: `${Math.min(top, 94)}%` }}
         >
           {formatEuros(coach.startingPriceCents!)}

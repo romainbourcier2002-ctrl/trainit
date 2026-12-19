@@ -47,7 +47,7 @@ export function SportsCarousel() {
           </div>
           <Link
             href={`/coachs?sport=${sport.slug}`}
-            className="mt-[18px] self-start text-[15px] font-semibold underline underline-offset-[5px] hover:text-action"
+            className="mt-[18px] self-start text-[15px] font-semibold underline underline-offset-[5px] hover:decoration-2"
           >
             {sport.link}
           </Link>
